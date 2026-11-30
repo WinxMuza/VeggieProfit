@@ -2,28 +2,49 @@ package sk.upjs.veggieprofit;
 
 import com.mysql.cj.jdbc.MysqlDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import sk.upjs.veggieprofit.dao.*;
 import sk.upjs.veggieprofit.entity.ExpenseCategory;
 import sk.upjs.veggieprofit.service.AuthService;
+
+import javax.sql.DataSource;
 
 public enum Factory {
     INSTANCE;
 
     private JdbcTemplate jdbcTemplate;
+    private DataSource dataSource;
+    private TransactionTemplate transactionTemplate;
     private UserDao userDao;
     private AuthService authService;
     private CategoryDao categoryDao;
     private ExpenseCategoryDao expenseCategoryDao;
 
-    public JdbcTemplate getJdbcTemplate() {
-        if (jdbcTemplate == null) {
-            var dataSource = new MysqlDataSource();
-            dataSource.setUser(System.getProperty("DB_USER", "veggie"));
-            dataSource.setPassword(System.getProperty("DB_PASSWORD", "veggie"));
-            dataSource.setUrl(System.getProperty("DB_JDBC", "jdbc:mysql://localhost:3307/veggieprofit"));
-            jdbcTemplate = new JdbcTemplate(dataSource);
+    public DataSource getDataSource() {
+        if (dataSource == null) {
+            var ds = new MysqlDataSource();
+            ds.setUser(System.getProperty("DB_USER", "veggie"));
+            ds.setPassword(System.getProperty("DB_PASSWORD", "veggie"));
+            ds.setUrl(System.getProperty("DB_JDBC", "jdbc:mysql://localhost:3307/veggieprofit"));
+            dataSource = ds;
+        }
+        return dataSource;
+    }
+
+    public JdbcTemplate getJdbcTemplate(){
+        if(jdbcTemplate == null){
+            jdbcTemplate = new JdbcTemplate(getDataSource());
         }
         return jdbcTemplate;
+    }
+
+    public TransactionTemplate getTransactionTemplate(){
+        if(transactionTemplate == null){
+            var manager = new DataSourceTransactionManager(getDataSource());
+            transactionTemplate = new TransactionTemplate(manager);
+        }
+        return transactionTemplate;
     }
 
     public UserDao getUserDao() {
@@ -35,7 +56,11 @@ public enum Factory {
 
     public AuthService getAuthService() {
         if (authService == null) {
-            authService = new AuthService(getUserDao());
+            authService = new AuthService(
+                    getUserDao(),
+                    getCategoryDao(),
+                    getExpenseCategoryDao(),
+                    getTransactionTemplate());
         }
         return authService;
     }
@@ -47,7 +72,7 @@ public enum Factory {
         return categoryDao;
     }
 
-    public ExpenseCategoryDao getExpenseCategory(){
+    public ExpenseCategoryDao getExpenseCategoryDao(){
         if(expenseCategoryDao == null){
             expenseCategoryDao = new MysqlExpenseCategoryDao(getJdbcTemplate());
         }
