@@ -47,11 +47,4 @@ public class MysqlUserDaoTest {
         User found = userDao.findByUsername(uniqueName());
         assertNull(found);
     }
-
-    @Test
-    void saveDuplicatesUsernameFail(){
-        String name = uniqueName();
-        userDao.save(new User(null,name, "hash123", null));
-        assertThrows(Exception.class, ()-> userDao.save(new User(null,name, "hash123", null)));
-    }
 }

@@ -20,6 +20,7 @@ public enum Factory {
     private AuthService authService;
     private CategoryDao categoryDao;
     private ExpenseCategoryDao expenseCategoryDao;
+    private ProductDao productDao;
 
     public DataSource getDataSource() {
         if (dataSource == null) {
@@ -77,5 +78,12 @@ public enum Factory {
             expenseCategoryDao = new MysqlExpenseCategoryDao(getJdbcTemplate());
         }
         return expenseCategoryDao;
+    }
+
+    public ProductDao getProductDao(){
+        if (productDao == null){
+           productDao = new MysqlProductDao(getJdbcTemplate());
+        }
+        return productDao;
     }
 }

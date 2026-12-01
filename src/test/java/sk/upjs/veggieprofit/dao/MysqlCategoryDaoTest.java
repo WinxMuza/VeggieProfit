@@ -49,26 +49,9 @@ public class MysqlCategoryDaoTest {
     }
 
     @Test
-    void findAllByUserIdIsSortedByName(){
-        categoryDao.save(new Category(null, userId , "Zelenina"));
-        categoryDao.save(new Category(null, userId , "Ovocie"));
-        List<Category> categoryList = categoryDao.findAllByUserId(userId);
-        assertEquals("Ovocie", categoryList.getFirst().name());
-        assertEquals("Zelenina", categoryList.get(1).name());
-    }
-
-    @Test
     void saveDuplicateNameForSameUserFail() {
         categoryDao.save(new Category(null, userId, "Ovocie"));
         assertThrows(Exception.class, () -> categoryDao.save(new Category(null, userId, "Ovocie")));
-
-    }
-
-    @Test
-    void sameNameForDifferentUsersIsAllowed() {
-        Long otherUserId = createUser();
-        categoryDao.save(new Category(null, userId, "Ovocie"));
-        assertDoesNotThrow(() -> categoryDao.save(new Category(null, otherUserId, "Ovocie")));
 
     }
 

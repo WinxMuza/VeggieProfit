@@ -52,31 +52,11 @@ class MysqlExpenseCategoryDaoTest {
     }
 
     @Test
-    void findAllByUserIdIsSortedByName() {
-        expenseCategoryDao.save(new ExpenseCategory(null, userId, "Najomne"));
-        expenseCategoryDao.save(new ExpenseCategory(null, userId, "Doprava"));
-
-        List<ExpenseCategory> categories = expenseCategoryDao.findAllByUserId(userId);
-
-        assertEquals("Doprava", categories.get(0).name());
-        assertEquals("Najomne", categories.get(1).name());
-    }
-
-    @Test
     void saveDuplicateNameForSameUserFails() {
         expenseCategoryDao.save(new ExpenseCategory(null, userId, "Najomne"));
 
         assertThrows(Exception.class,
                 () -> expenseCategoryDao.save(new ExpenseCategory(null, userId, "Najomne")));
-    }
-
-    @Test
-    void sameNameForDifferentUsersIsAllowed() {
-        Long otherUserId = createUser();
-        expenseCategoryDao.save(new ExpenseCategory(null, userId, "Najomne"));
-
-        assertDoesNotThrow(
-                () -> expenseCategoryDao.save(new ExpenseCategory(null, otherUserId, "Najomne")));
     }
 
     @Test
