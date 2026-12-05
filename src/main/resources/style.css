@@ -1,4 +1,4 @@
-/*Celé okno */
+/* Celé okno */
 .root {
     -fx-background-color: #f7f7f4;
     -fx-font-family: 'Segoe UI', sans-serif;
@@ -10,7 +10,7 @@
     -fx-text-fill: #2f3e2f;
 }
 
-/* Nadpis */
+/* Veľký nadpis (prihlásenie, registrácia) */
 .title {
     -fx-font-family: 'Bahnschrift', 'Segoe UI Semibold', sans-serif;
     -fx-font-size: 34px;
@@ -18,7 +18,39 @@
     -fx-text-fill: #2e7d32;
 }
 
-/* Textové polia */
+/* Menší nadpis vo vnútorných oknách a formulároch */
+.page-title {
+    -fx-font-family: 'Bahnschrift', 'Segoe UI Semibold', sans-serif;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e7d32;
+}
+
+/* ---------- Hlavička (tmavozelený pás hore) ---------- */
+
+.header-bar {
+    -fx-background-color: #194d24;
+}
+
+.header-title {
+    -fx-font-family: 'Bahnschrift', 'Segoe UI Semibold', sans-serif;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+/* Všetok ostatný text v hlavičke – biely */
+.header-bar .label {
+    -fx-text-fill: white;
+}
+.header-bar .hyperlink,
+.header-bar .hyperlink:visited,
+.header-bar .hyperlink:hover {
+    -fx-text-fill: white;
+}
+
+/* ---------- Textové polia a výbery ---------- */
+
 .text-field, .password-field {
     -fx-background-color: white;
     -fx-background-radius: 8;
@@ -31,13 +63,35 @@
 
 /* Pole, do ktorého práve píšeme */
 .text-field:focused, .password-field:focused {
-    -fx-border-color: #4e9f5b;
+    -fx-border-color: #2e7d32;
     -fx-border-width: 2;
 }
 
-/*Tlačidlá  */
+/* Rozbaľovací zoznam (kategórie) */
+.combo-box {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #c8dcc6;
+    -fx-border-radius: 8;
+}
+.combo-box:focused {
+    -fx-border-color: #2e7d32;
+}
+
+/* Zaškrtávacie políčko (Zobraziť neaktívne) */
+.check-box .box {
+    -fx-background-color: white;
+    -fx-border-color: #c8dcc6;
+    -fx-border-radius: 3;
+}
+.check-box:selected .mark {
+    -fx-background-color: #2e7d32;
+}
+
+/* ---------- Tlačidlá ---------- */
+
 .button {
-    -fx-background-color: #4e9f5b;
+    -fx-background-color: #2e7d32;
     -fx-text-fill: white;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
@@ -47,12 +101,12 @@
 
 /* Myš nad tlačidlom */
 .button:hover {
-    -fx-background-color: #3e8a4b;
+    -fx-background-color: #276b2b;
 }
 
 /* Tlačidlo stlačené */
 .button:pressed {
-    -fx-background-color: #33743f;
+    -fx-background-color: #1f5a24;
 }
 
 /* Tlačidlo vybrané klávesnicou (Tab) – bez modrého rámčeka */
@@ -60,7 +114,23 @@
     -fx-background-insets: 0;
 }
 
-/*Odkaz*/
+/* Vedľajšie tlačidlo (Späť, Zrušiť, Deaktivovať) – biele so zeleným okrajom */
+.secondary-button {
+    -fx-background-color: white;
+    -fx-text-fill: #2e7d32;
+    -fx-border-color: #2e7d32;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+.secondary-button:hover {
+    -fx-background-color: #eaf4ea;
+}
+.secondary-button:pressed {
+    -fx-background-color: #d6ead6;
+}
+
+/* ---------- Odkazy ---------- */
+
 .hyperlink {
     -fx-text-fill: #2e6b3a;
     -fx-border-color: transparent;
@@ -77,8 +147,34 @@
     -fx-text-fill: #2e6b3a;
 }
 
-/* Hlásenia */
-/* Tieto triedy zapína kód (napr. LoginController.showError) */
+/* ---------- Tabuľky ---------- */
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #c8dcc6;
+}
+
+/* Hlavička tabuľky – svetlozelená namiesto sivej */
+.table-view .column-header,
+.table-view .column-header-background,
+.table-view .filler {
+    -fx-background-color: #e8f2e6;
+}
+.table-view .column-header .label {
+    -fx-text-fill: #276b2b;
+    -fx-font-weight: bold;
+}
+
+/* Vybraný riadok */
+.table-row-cell:selected {
+    -fx-background-color: #2e7d32;
+}
+.table-row-cell:selected .text {
+    -fx-fill: white;
+}
+
+/* ---------- Správy ---------- */
+
 .message-error {
     -fx-text-fill: #2f3e2f;
 }
