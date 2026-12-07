@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="8" prefWidth="380" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.veggieprofit.controller.ProductFormController">
+    <padding>
+        <Insets top="24" right="28" bottom="24" left="28"/>
+    </padding>
+
+    <Label fx:id="titleLabel" text="Upraviť produkt" styleClass="page-title"/>
+
+    <Label text="Názov"/>
+    <TextField fx:id="nameField" promptText="napr. Jablko"/>
+
+    <Label text="Kategória"/>
+    <ComboBox fx:id="categoryCombo" promptText="Vyberte kategóriu"
+              maxWidth="1.7976931348623157E308"/>
+
+    <Label text="Predajná cena (€)"/>
+    <TextField fx:id="priceField" promptText="napr. 1.49"/>
+
+    <Label text="Minimálna zásoba"/>
+    <TextField fx:id="minStockField" promptText="napr. 5"/>
+
+    <Label fx:id="messageLabel" wrapText="true" minHeight="-Infinity"/>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Zrušiť" onAction="#onCancel" styleClass="secondary-button"/>
+        <Button text="Uložiť" onAction="#onSave" defaultButton="true"/>
+    </HBox>
+</VBox>
