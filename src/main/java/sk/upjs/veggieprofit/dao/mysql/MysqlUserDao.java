@@ -1,14 +1,16 @@
-package sk.upjs.veggieprofit.dao;
+package sk.upjs.veggieprofit.dao.mysql;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
+import sk.upjs.veggieprofit.dao.UserDao;
+import sk.upjs.veggieprofit.dao.mapper.UserRowMapper;
 import sk.upjs.veggieprofit.entity.User;
 
 import java.sql.Statement;
 import java.util.List;
 import java.util.Objects;
 
-public class MysqlUserDao implements UserDao{
+public class MysqlUserDao implements UserDao {
 
     private final JdbcTemplate jdbc;
 

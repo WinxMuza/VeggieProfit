@@ -1,7 +1,9 @@
-package sk.upjs.veggieprofit.dao;
+package sk.upjs.veggieprofit.dao.mysql;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
+import sk.upjs.veggieprofit.dao.ProductDao;
+import sk.upjs.veggieprofit.dao.mapper.ProductRowMapper;
 import sk.upjs.veggieprofit.entity.Product;
 
 import java.math.BigDecimal;
@@ -10,7 +12,7 @@ import java.sql.Statement;
 import java.util.List;
 import java.util.Objects;
 
-public class MysqlProductDao implements ProductDao{
+public class MysqlProductDao implements ProductDao {
     private final JdbcTemplate jdbcTemplate;
     private final ProductRowMapper rowMapper = new ProductRowMapper();
 

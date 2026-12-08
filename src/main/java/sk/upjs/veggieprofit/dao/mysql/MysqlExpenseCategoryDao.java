@@ -1,14 +1,16 @@
-package sk.upjs.veggieprofit.dao;
+package sk.upjs.veggieprofit.dao.mysql;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
+import sk.upjs.veggieprofit.dao.ExpenseCategoryDao;
+import sk.upjs.veggieprofit.dao.mapper.ExpenseCategoryRowMapper;
 import sk.upjs.veggieprofit.entity.ExpenseCategory;
 
 import java.sql.Statement;
 import java.util.List;
 import java.util.Objects;
 
-public class MysqlExpenseCategoryDao implements ExpenseCategoryDao{
+public class MysqlExpenseCategoryDao implements ExpenseCategoryDao {
     private final JdbcTemplate jdbc;
 
     public MysqlExpenseCategoryDao(JdbcTemplate jdbc) {

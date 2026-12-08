@@ -3,6 +3,8 @@ package sk.upjs.veggieprofit.dao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import sk.upjs.veggieprofit.TestFactory;
+import sk.upjs.veggieprofit.dao.mysql.MysqlExpenseCategoryDao;
+import sk.upjs.veggieprofit.dao.mysql.MysqlUserDao;
 import sk.upjs.veggieprofit.entity.ExpenseCategory;
 import sk.upjs.veggieprofit.entity.User;
 

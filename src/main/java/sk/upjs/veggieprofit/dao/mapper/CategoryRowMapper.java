@@ -1,4 +1,4 @@
-package sk.upjs.veggieprofit.dao;
+package sk.upjs.veggieprofit.dao.mapper;
 
 import org.springframework.jdbc.core.RowMapper;
 import sk.upjs.veggieprofit.entity.Category;

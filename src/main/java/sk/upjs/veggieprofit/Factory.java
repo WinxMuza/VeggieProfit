@@ -5,6 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import sk.upjs.veggieprofit.dao.*;
+import sk.upjs.veggieprofit.dao.mysql.*;
 import sk.upjs.veggieprofit.service.AuthService;
 import sk.upjs.veggieprofit.service.CategoryService;
 import sk.upjs.veggieprofit.service.ProductService;

@@ -1,7 +1,8 @@
-package sk.upjs.veggieprofit.dao;
+package sk.upjs.veggieprofit.dao.mysql;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
+import sk.upjs.veggieprofit.dao.ExpenseDao;
 import sk.upjs.veggieprofit.entity.Expense;
 
 import java.sql.Date;

@@ -1,4 +1,4 @@
-package sk.upjs.veggieprofit.dao;
+package sk.upjs.veggieprofit.dao.mapper;
 
 import sk.upjs.veggieprofit.entity.User;
 

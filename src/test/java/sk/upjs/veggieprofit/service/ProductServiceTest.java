@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import sk.upjs.veggieprofit.TestFactory;
 import sk.upjs.veggieprofit.dao.*;
+import sk.upjs.veggieprofit.dao.mysql.*;
 import sk.upjs.veggieprofit.entity.Category;
 import sk.upjs.veggieprofit.entity.ExpenseCategory;
 import sk.upjs.veggieprofit.entity.Product;
