@@ -27,8 +27,7 @@
             </VBox.margin>
             <Button text="Produkty" onAction="#onProducts" prefWidth="140" prefHeight="40" minHeight="40"/>
             <Button text="Dodávky" prefWidth="140" prefHeight="40" minHeight="40"/>
-            <Button text="Predaje" prefWidth="140" prefHeight="40" minHeight="40"/>
-            <Button text="Výdavky" prefWidth="140" prefHeight="40" minHeight="40"/>
+            <Button text="Predaje" onAction="#onSales" prefWidth="140" prefHeight="40" minHeight="40"/>            <Button text="Výdavky" prefWidth="140" prefHeight="40" minHeight="40"/>
             <Button text="Analytika" prefWidth="140" prefHeight="40" minHeight="40"/>
         </HBox>
 

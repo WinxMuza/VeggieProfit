@@ -9,6 +9,7 @@ import sk.upjs.veggieprofit.dao.mysql.*;
 import sk.upjs.veggieprofit.service.AuthService;
 import sk.upjs.veggieprofit.service.CategoryService;
 import sk.upjs.veggieprofit.service.ProductService;
+import sk.upjs.veggieprofit.service.SaleService;
 
 import javax.sql.DataSource;
 
@@ -26,6 +27,9 @@ public enum Factory {
     private ProductService productService;
     private ExpenseDao expenseDao;
     private CategoryService categoryService;
+    private SaleDao saleDao;
+    private SaleItemDao saleItemDao;
+    private SaleService saleService;
 
 
     public DataSource getDataSource() {
@@ -111,5 +115,32 @@ public enum Factory {
             categoryService = new CategoryService(getCategoryDao());
         }
         return categoryService;
+    }
+
+    public SaleDao getSaleDao() {
+        if (saleDao == null) {
+            saleDao = new MysqlSaleDao(getJdbcTemplate());
+        }
+        return saleDao;
+    }
+
+    public SaleItemDao getSaleItemDao() {
+        if (saleItemDao == null) {
+            saleItemDao = new MysqlSaleItemDao(getJdbcTemplate());
+        }
+        return saleItemDao;
+    }
+
+    public SaleService getSaleService() {
+        if (saleService == null) {
+            saleService = new SaleService(
+                    getSaleDao(),
+                    getSaleItemDao(),
+                    getProductDao(),
+                    getProductService(),
+                    getTransactionTemplate()
+            );
+        }
+        return saleService;
     }
 }
