@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefWidth="900" prefHeight="560" stylesheets="@style.css"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="sk.upjs.veggieprofit.controller.SalesController">
+
+    <HBox alignment="CENTER_LEFT" spacing="16" styleClass="header-bar">
+        <padding>
+            <Insets top="14" right="20" bottom="14" left="20"/>
+        </padding>
+        <Hyperlink text="Domov" onAction="#onHome"/>
+        <Label text="Predaje" styleClass="header-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="welcomeLabel"/>
+        <Hyperlink text="Odhlásiť sa" onAction="#onLogout"/>
+    </HBox>
+
+    <VBox spacing="14" VBox.vgrow="ALWAYS">
+        <padding>
+            <Insets top="20" right="20" bottom="20" left="20"/>
+        </padding>
+
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label text="Dátum predaja:"/>
+            <DatePicker fx:id="datePicker" prefWidth="180"/>
+        </HBox>
+
+        <HBox alignment="BOTTOM_LEFT" spacing="10">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Produkt"/>
+                <ComboBox fx:id="productCombo"
+                          promptText="Vyberte produkt"
+                          maxWidth="Infinity"
+                          prefHeight="36" minHeight="36"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="Množstvo"/>
+                <TextField fx:id="quantityField"
+                           promptText="napr. 2,5"
+                           prefWidth="120"
+                           prefHeight="36" minHeight="36"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="Cena za jednotku (€)"/>
+                <TextField fx:id="priceField"
+                           promptText="napr. 1,50"
+                           prefWidth="140"
+                           prefHeight="36" minHeight="36"/>
+            </VBox>
+
+            <Button text="Pridať do predaja"
+                    onAction="#onAddLine"
+                    prefWidth="180"
+                    prefHeight="36" minHeight="36"/>
+        </HBox>
+
+        <TableView fx:id="cartTable" prefHeight="150" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="nameColumn"
+                             text="Produkt" prefWidth="340"/>
+                <TableColumn fx:id="quantityColumn"
+                             text="Množstvo" prefWidth="140"/>
+                <TableColumn fx:id="priceColumn"
+                             text="Cena za jednotku" prefWidth="190"/>
+                <TableColumn fx:id="totalColumn"
+                             text="Spolu" prefWidth="190"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+            </columnResizePolicy>
+        </TableView>
+
+        <Label fx:id="messageLabel" wrapText="true"/>
+
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label fx:id="totalLabel"
+                   text="Spolu: 0.00 €"
+                   styleClass="page-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button text="Odobrať"
+                    onAction="#onRemoveLine"
+                    styleClass="secondary-button"
+                    prefWidth="110"
+                    prefHeight="36" minHeight="36"/>
+
+            <Button text="Zrušiť"
+                    onAction="#onClearCart"
+                    styleClass="secondary-button"
+                    prefWidth="110"
+                    prefHeight="36" minHeight="36"/>
+
+            <Button text="Uložiť predaj"
+                    onAction="#onSave"
+                    prefWidth="150"
+                    prefHeight="36" minHeight="36"/>
+        </HBox>
+    </VBox>
+</VBox>
