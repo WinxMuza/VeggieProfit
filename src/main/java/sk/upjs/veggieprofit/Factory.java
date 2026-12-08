@@ -7,10 +7,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import sk.upjs.veggieprofit.dao.*;
 import sk.upjs.veggieprofit.dao.mysql.*;
 import sk.upjs.veggieprofit.service.*;
-import sk.upjs.veggieprofit.service.AuthService;
-import sk.upjs.veggieprofit.service.CategoryService;
-import sk.upjs.veggieprofit.service.ProductService;
-import sk.upjs.veggieprofit.service.SaleService;
 
 import javax.sql.DataSource;
 
