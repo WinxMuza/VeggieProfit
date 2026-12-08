@@ -15,8 +15,10 @@
     <TextField fx:id="nameField" promptText="napr. Jablko"/>
 
     <Label text="Kategória"/>
-    <ComboBox fx:id="categoryCombo" promptText="Vyberte kategóriu"
-              maxWidth="1.7976931348623157E308"/>
+    <HBox spacing="8">
+        <ComboBox fx:id="categoryCombo" promptText="Vyberte kategóriu" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+        <Button text="Kategórie…" onAction="#onCategories" styleClass="secondary-button"/>
+    </HBox>
 
     <Label text="Predajná cena (€)"/>
     <TextField fx:id="priceField" promptText="napr. 1.49"/>

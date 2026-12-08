@@ -120,4 +120,15 @@ public class MysqlProductDaoTest {
         productDao.setActive(saved.id(), true);
         assertTrue(productDao.findById(saved.id()).active());
     }
+
+    @Test
+    void updateStockAndAvgCostChangesBoth() {
+        Product saved = productDao.save(newProduct(categoryId, "Jablko", "1.49"));
+
+        productDao.updateStockAndAvgCost(saved.id(), new BigDecimal("30"), new BigDecimal("0.9333"));
+
+        Product found = productDao.findById(saved.id());
+        assertSameNumber("30", found.stock());
+        assertSameNumber("0.9333", found.avgCost());
+    }
 }

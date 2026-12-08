@@ -62,6 +62,11 @@ public class MainController {
     }
 
     @FXML
+    void onDeliveries(ActionEvent event) {
+        switchScene("/deliveries.fxml");
+    }
+
+    @FXML
     void initialize() {
         User user = Session.INSTANCE.getCurrentUser();
         welcomeLabel.setText(user.username());

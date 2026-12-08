@@ -6,7 +6,7 @@
 
 <VBox prefWidth="900" prefHeight="560" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.veggieprofit.controller.ProductsController">
 
-    <HBox alignment="CENTER_LEFT" spacing="16" styleClass="header-bar">
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="header-bar">
         <padding>
             <Insets top="14" right="20" bottom="14" left="20"/>
         </padding>

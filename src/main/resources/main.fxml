@@ -26,7 +26,7 @@
                 <Insets top="60" bottom="50"/>
             </VBox.margin>
             <Button text="Produkty" onAction="#onProducts" prefWidth="140" prefHeight="40" minHeight="40"/>
-            <Button text="Dodávky" prefWidth="140" prefHeight="40" minHeight="40"/>
+            <Button text="Dodávky" onAction="#onDeliveries" prefWidth="140" prefHeight="40" minHeight="40"/>
             <Button text="Predaje" prefWidth="140" prefHeight="40" minHeight="40"/>
             <Button text="Výdavky" prefWidth="140" prefHeight="40" minHeight="40"/>
             <Button text="Analytika" prefWidth="140" prefHeight="40" minHeight="40"/>

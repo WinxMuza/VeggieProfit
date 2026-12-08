@@ -12,4 +12,5 @@ public interface ProductDao {
     void update(Product product);
     void setActive(Long id, boolean active);
     void decreaseStock(Long id, BigDecimal quantity);
+    void updateStockAndAvgCost(Long id, BigDecimal stock, BigDecimal avgCost);
 }

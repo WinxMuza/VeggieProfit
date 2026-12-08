@@ -26,6 +26,13 @@
     -fx-text-fill: #2e7d32;
 }
 
+/* Zvyrazneny text (napr. suma dodavky) */
+.section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e7d32;
+}
+
 /* ---------- Hlavička (tmavozelený pás hore) ---------- */
 
 .header-bar {

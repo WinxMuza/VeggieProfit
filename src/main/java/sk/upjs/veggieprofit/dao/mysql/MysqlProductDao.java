@@ -73,4 +73,9 @@ public class MysqlProductDao implements ProductDao {
     public void decreaseStock(Long id, BigDecimal quantity) {
         jdbcTemplate.update("UPDATE product SET stock = stock - ? WHERE id = ?", quantity, id);
     }
+
+    @Override
+    public void updateStockAndAvgCost(Long id, BigDecimal stock, BigDecimal avgCost) {
+        jdbcTemplate.update("UPDATE product SET stock = ?, avg_cost = ? WHERE id = ?", stock, avgCost, id);
+    }
 }

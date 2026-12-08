@@ -6,9 +6,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import sk.upjs.veggieprofit.dao.*;
 import sk.upjs.veggieprofit.dao.mysql.*;
-import sk.upjs.veggieprofit.service.AuthService;
-import sk.upjs.veggieprofit.service.CategoryService;
-import sk.upjs.veggieprofit.service.ProductService;
+import sk.upjs.veggieprofit.service.*;
 
 import javax.sql.DataSource;
 
@@ -26,7 +24,11 @@ public enum Factory {
     private ProductService productService;
     private ExpenseDao expenseDao;
     private CategoryService categoryService;
-
+    private SupplierDao supplierDao;
+    private SupplierService supplierService;
+    private DeliveryDao deliveryDao;
+    private DeliveryItemDao deliveryItemDao;
+    private DeliveryService deliveryService;
 
     public DataSource getDataSource() {
         if (dataSource == null) {
@@ -111,5 +113,41 @@ public enum Factory {
             categoryService = new CategoryService(getCategoryDao());
         }
         return categoryService;
+    }
+
+    public SupplierDao getSupplierDao() {
+        if (supplierDao == null) {
+            supplierDao = new MysqlSupplierDao(getJdbcTemplate());
+        }
+        return supplierDao;
+    }
+
+    public SupplierService getSupplierService() {
+        if (supplierService == null) {
+            supplierService = new SupplierService(getSupplierDao());
+        }
+        return supplierService;
+    }
+
+    public DeliveryDao getDeliveryDao() {
+        if (deliveryDao == null) {
+            deliveryDao = new MysqlDeliveryDao(getJdbcTemplate());
+        }
+        return deliveryDao;
+    }
+
+    public DeliveryItemDao getDeliveryItemDao() {
+        if (deliveryItemDao == null) {
+            deliveryItemDao = new MysqlDeliveryItemDao(getJdbcTemplate());
+        }
+        return deliveryItemDao;
+    }
+
+    public DeliveryService getDeliveryService() {
+        if (deliveryService == null) {
+            deliveryService = new DeliveryService(getDeliveryDao(), getDeliveryItemDao(), getProductDao(),
+                    getProductService(), getSupplierDao(), getTransactionTemplate());
+        }
+        return deliveryService;
     }
 }
