@@ -3,7 +3,6 @@ package sk.upjs.veggieprofit.dao;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import sk.upjs.veggieprofit.entity.Category;
-import sk.upjs.veggieprofit.entity.ExpenseCategory;
 
 import java.sql.Statement;
 import java.util.List;
@@ -42,11 +41,5 @@ public class MysqlCategoryDao implements CategoryDao{
     public void update(Category category) {
         String sql ="UPDATE category SET name = ? WHERE id = ?";
         jdbc.update(sql,category.name(),category.id());
-    }
-
-    @Override
-    public void delete(Long id) {
-        String sql = "DELETE FROM category WHERE id = ?";
-        jdbc.update(sql,id);
     }
 }

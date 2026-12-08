@@ -46,8 +46,9 @@
         <HBox alignment="CENTER_LEFT" spacing="10">
             <Label fx:id="messageLabel" wrapText="true"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="editButton" text="Upraviť" onAction="#onEdit" prefWidth="120" prefHeight="36" minHeight="36"/>
+            <Button fx:id="editButton" text="Upraviť" onAction="#onEdit" styleClass="secondary-button" prefWidth="120" prefHeight="36" minHeight="36"/>
             <Button fx:id="toggleActiveButton" text="Deaktivovať" onAction="#onToggleActive" styleClass="secondary-button" prefWidth="120" prefHeight="36" minHeight="36"/>
+            <Button fx:id="writeOffButton" text="Odpísať" onAction="#onWriteOff" styleClass="secondary-button" prefWidth="120" prefHeight="36" minHeight="36"/>
         </HBox>
     </VBox>
 </VBox>

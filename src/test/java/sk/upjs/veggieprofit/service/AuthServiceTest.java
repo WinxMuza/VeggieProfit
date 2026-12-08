@@ -99,11 +99,6 @@ public class AuthServiceTest {
             public void update(Category category) {
 
             }
-
-            @Override
-            public void delete(Long id) {
-
-            }
         };
         AuthService failingService = new AuthService(userDao, failingCategoryDao, expenseCategoryDao, TestFactory.INSTANCE.getTransactionTemplate());
         String name = uniqueName();

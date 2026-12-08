@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import sk.upjs.veggieprofit.entity.Product;
 
+import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.List;
@@ -64,5 +65,10 @@ public class MysqlProductDao implements ProductDao{
     @Override
     public void setActive(Long id, boolean active) {
         jdbcTemplate.update("UPDATE product SET active = ? WHERE id = ?", active, id);
+    }
+
+    @Override
+    public void decreaseStock(Long id, BigDecimal quantity) {
+        jdbcTemplate.update("UPDATE product SET stock = stock - ? WHERE id = ?", quantity, id);
     }
 }

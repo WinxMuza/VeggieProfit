@@ -2,6 +2,7 @@ package sk.upjs.veggieprofit.dao;
 
 import sk.upjs.veggieprofit.entity.Product;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface ProductDao {
@@ -10,4 +11,5 @@ public interface ProductDao {
     Product save(Product product);
     void update(Product product);
     void setActive(Long id, boolean active);
+    void decreaseStock(Long id, BigDecimal quantity);
 }

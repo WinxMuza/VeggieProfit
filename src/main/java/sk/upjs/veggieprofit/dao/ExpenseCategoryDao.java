@@ -9,5 +9,4 @@ public interface ExpenseCategoryDao {
     ExpenseCategory findByUserIdAndName(Long userId, String name);
     ExpenseCategory save(ExpenseCategory category);
     void update(ExpenseCategory category);
-    void delete(Long id);
 }

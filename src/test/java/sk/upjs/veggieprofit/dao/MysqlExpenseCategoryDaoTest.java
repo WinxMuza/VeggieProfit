@@ -70,15 +70,6 @@ class MysqlExpenseCategoryDaoTest {
     }
 
     @Test
-    void deleteRemovesCategory() {
-        ExpenseCategory saved = expenseCategoryDao.save(new ExpenseCategory(null, userId, "Najomne"));
-
-        expenseCategoryDao.delete(saved.id());
-
-        assertTrue(expenseCategoryDao.findAllByUserId(userId).isEmpty());
-    }
-
-    @Test
     void findByUserIdAndNameReturnsCategory() {
         ExpenseCategory saved = expenseCategoryDao.save(new ExpenseCategory(null, userId, "Odpis tovaru"));
 

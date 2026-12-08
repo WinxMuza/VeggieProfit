@@ -5,8 +5,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import sk.upjs.veggieprofit.dao.*;
-import sk.upjs.veggieprofit.entity.ExpenseCategory;
 import sk.upjs.veggieprofit.service.AuthService;
+import sk.upjs.veggieprofit.service.CategoryService;
 import sk.upjs.veggieprofit.service.ProductService;
 
 import javax.sql.DataSource;
@@ -23,6 +23,9 @@ public enum Factory {
     private ExpenseCategoryDao expenseCategoryDao;
     private ProductDao productDao;
     private ProductService productService;
+    private ExpenseDao expenseDao;
+    private CategoryService categoryService;
+
 
     public DataSource getDataSource() {
         if (dataSource == null) {
@@ -91,8 +94,21 @@ public enum Factory {
 
     public ProductService getProductService() {
         if (productService == null) {
-            productService = new ProductService(getProductDao(), getCategoryDao());
+            productService = new ProductService(getProductDao(), getCategoryDao(), getExpenseCategoryDao(), getExpenseDao(), getTransactionTemplate());
         }
         return productService;
+    }
+    public ExpenseDao getExpenseDao() {
+        if (expenseDao == null) {
+            expenseDao = new MysqlExpenseDao(getJdbcTemplate());
+        }
+        return expenseDao;
+    }
+
+    public CategoryService getCategoryService() {
+        if (categoryService == null) {
+            categoryService = new CategoryService(getCategoryDao());
+        }
+        return categoryService;
     }
 }

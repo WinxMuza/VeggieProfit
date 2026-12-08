@@ -2,7 +2,6 @@ package sk.upjs.veggieprofit.dao;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
-import sk.upjs.veggieprofit.entity.Category;
 import sk.upjs.veggieprofit.entity.ExpenseCategory;
 
 import java.sql.Statement;
@@ -18,7 +17,7 @@ public class MysqlExpenseCategoryDao implements ExpenseCategoryDao{
 
     @Override
     public List<ExpenseCategory> findAllByUserId(Long userId) {
-        String sql = "SELECT id, user_id, name FROM expense_category WHERE user_id = ?";
+        String sql = "SELECT id, user_id, name FROM expense_category WHERE user_id = ? ORDER BY name";
         return jdbc.query(sql,new ExpenseCategoryRowMapper(),userId);
     }
 
@@ -48,11 +47,5 @@ public class MysqlExpenseCategoryDao implements ExpenseCategoryDao{
     public void update(ExpenseCategory category) {
         String sql = "UPDATE expense_category SET name = ? WHERE id = ?";
         jdbc.update(sql, category.name(), category.id());
-    }
-
-    @Override
-    public void delete(Long id) {
-        String sql = "DELETE FROM expense_category WHERE id = ?";
-        jdbc.update(sql, id);
     }
 }

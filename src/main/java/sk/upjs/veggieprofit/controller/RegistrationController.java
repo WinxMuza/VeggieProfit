@@ -57,7 +57,8 @@ public class RegistrationController {
             showError(e.getMessage());
         }
         catch (Exception e) {
-            showError("Chyba: " + e.getMessage());
+            e.printStackTrace();
+            showError("Nastala chyba, skúste znova.");
         }
     }
 

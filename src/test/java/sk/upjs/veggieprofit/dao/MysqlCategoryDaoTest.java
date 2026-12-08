@@ -62,11 +62,4 @@ public class MysqlCategoryDaoTest {
         List<Category> categoryList = categoryDao.findAllByUserId(userId);
         assertEquals("Ovociaaa", categoryList.getFirst().name());
     }
-
-    @Test
-    void deleteRemovesCategory() {
-        Category saved = categoryDao.save(new Category(null,userId, "Ovocie"));
-        categoryDao.delete(saved.id());
-        assertTrue(categoryDao.findAllByUserId(userId).isEmpty());
-    }
 }
