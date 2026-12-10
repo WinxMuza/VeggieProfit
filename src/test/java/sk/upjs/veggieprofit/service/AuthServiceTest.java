@@ -16,77 +16,94 @@ import sk.upjs.veggieprofit.entity.User;
 
 import java.util.List;
 import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class AuthServiceTest {
+
+    // silne heslo, ktore prejde kontrolou
+    private static final String PASSWORD = "Heslo123!";
+
     private UserDao userDao;
     private CategoryDao categoryDao;
     private ExpenseCategoryDao expenseCategoryDao;
     private AuthService authService;
 
+    // pred kazdym testom vytvori DAO a sluzbu nad testovacou databazou
     @BeforeEach
-    void setUp(){
+    void setUp() {
         var jdbc = TestFactory.INSTANCE.getJdbcTemplate();
         userDao = new MysqlUserDao(jdbc);
         categoryDao = new MysqlCategoryDao(jdbc);
         expenseCategoryDao = new MysqlExpenseCategoryDao(jdbc);
-        authService = new AuthService(userDao, categoryDao, expenseCategoryDao, TestFactory.INSTANCE.getTransactionTemplate());
+        authService = new AuthService(userDao, categoryDao, expenseCategoryDao,
+                TestFactory.INSTANCE.getTransactionTemplate());
     }
 
+    // po kazdom teste odhlasi pouzivatela
     @AfterEach
-    void tearDown(){
+    void tearDown() {
         Session.INSTANCE.logout();
     }
 
-    private String uniqueName(){
-        return "test" + UUID.randomUUID().toString().substring(0,8);
+    // vrati nahodne meno, aby sa testy nebili
+    private String uniqueName() {
+        return "test" + UUID.randomUUID().toString().substring(0, 8);
     }
 
+    // registracia vytvori pouzivatela aj predvolene kategorie
     @Test
     void registerCreatesUserWithDefaultCategories() {
-        User user = authService.register(uniqueName(), "heslo1234");
+        User user = authService.register(uniqueName(), PASSWORD);
 
-        List<String> categories = categoryDao.findAllByUserId(user.id()).stream().map(Category::name).toList();
-        List<String> expenseCategories = expenseCategoryDao.findAllByUserId(user.id()).stream().map(ExpenseCategory::name).toList();
+        List<String> categories = categoryDao.findAllByUserId(user.id()).stream()
+                .map(Category::name).toList();
+        List<String> expenseCategories = expenseCategoryDao.findAllByUserId(user.id()).stream()
+                .map(ExpenseCategory::name).toList();
 
         assertEquals(2, categories.size());
-        assertTrue(categories.containsAll(List.of("Ovocie", "Zelenina")));
+        assertTrue(categories.containsAll(Category.DEFAULTS));
 
         assertEquals(4, expenseCategories.size());
-        assertTrue(expenseCategories.containsAll(List.of("Nájomné", "Energie", "Odpis tovaru", "Iné")));
+        assertTrue(expenseCategories.containsAll(ExpenseCategory.DEFAULTS));
     }
 
+    // heslo sa uklada ako hash, nie ako text
     @Test
     void registerStoresPasswordAsHash() {
         String name = uniqueName();
-        authService.register(name, "heslo1234");
+        authService.register(name, PASSWORD);
 
         User found = userDao.findByUsername(name);
 
-        assertNotEquals("heslo1234", found.passwordHash());
-        assertTrue(BCrypt.checkpw("heslo1234", found.passwordHash()));
+        assertNotEquals(PASSWORD, found.passwordHash());
+        assertTrue(BCrypt.checkpw(PASSWORD, found.passwordHash()));
     }
 
+    // prazdne meno neprejde
     @Test
-    void registerBlankUsernameFails(){
-        assertThrows(IllegalArgumentException.class,() -> authService.register("   ", "heslo1234"));
+    void registerBlankUsernameFails() {
+        assertThrows(IllegalArgumentException.class, () -> authService.register("   ", PASSWORD));
     }
 
+    // slabe heslo neprejde
     @Test
-    void registerShortPasswordFails() {
-        assertThrows(IllegalArgumentException.class, () -> authService.register(uniqueName(), "1234"));
+    void registerWeakPasswordFails() {
+        assertThrows(IllegalArgumentException.class, () -> authService.register(uniqueName(), "heslo1234"));
     }
 
+    // rovnake meno sa neda zaregistrovat dvakrat
     @Test
     void registerDuplicateUsernameFails() {
         String name = uniqueName();
-        authService.register(name, "heslo1234");
+        authService.register(name, PASSWORD);
 
-        assertThrows(IllegalArgumentException.class, () -> authService.register(name, "heslo123456"));
+        assertThrows(IllegalArgumentException.class, () -> authService.register(name, PASSWORD));
     }
 
+    // pri chybe v kategoriach sa vrati cela registracia spat
     @Test
-    void registerRollsBackWhenCategorySaveFails(){
+    void registerRollsBackWhenCategorySaveFails() {
         CategoryDao failingCategoryDao = new CategoryDao() {
             @Override
             public List<Category> findAllByUserId(Long userId) {
@@ -95,40 +112,45 @@ public class AuthServiceTest {
 
             @Override
             public Category save(Category category) {
-                    throw new RuntimeException("simulovana chyba databazy");
+                throw new RuntimeException("simulovana chyba databazy");
             }
 
             @Override
             public void update(Category category) {
-
             }
         };
-        AuthService failingService = new AuthService(userDao, failingCategoryDao, expenseCategoryDao, TestFactory.INSTANCE.getTransactionTemplate());
+        AuthService failingService = new AuthService(userDao, failingCategoryDao, expenseCategoryDao,
+                TestFactory.INSTANCE.getTransactionTemplate());
         String name = uniqueName();
-        assertThrows(RuntimeException.class, () -> failingService.register(name , "heslo1234"));
+
+        assertThrows(RuntimeException.class, () -> failingService.register(name, PASSWORD));
         assertNull(userDao.findByUsername(name));
     }
 
+    // spravne heslo prihlasi pouzivatela do Session
     @Test
     void loginWithCorrectPasswordSetsSession() {
         String name = uniqueName();
-        authService.register(name, "heslo1234");
-        authService.login(name, "heslo1234");
+        authService.register(name, PASSWORD);
+        authService.login(name, PASSWORD);
 
         assertNotNull(Session.INSTANCE.getCurrentUser());
         assertEquals(name, Session.INSTANCE.getCurrentUser().username());
     }
 
+    // zle heslo neprihlasi
     @Test
     void loginWithWrongPasswordFails() {
         String name = uniqueName();
-        authService.register(name, "heslo1234");
-        assertThrows(IllegalArgumentException.class, () -> authService.login(name, "zle12345"));
+        authService.register(name, PASSWORD);
+
+        assertThrows(IllegalArgumentException.class, () -> authService.login(name, "Zle12345!"));
         assertNull(Session.INSTANCE.getCurrentUser());
     }
 
+    // neexistujuci pouzivatel sa neprihlasi
     @Test
     void loginUnknownUserFails() {
-        assertThrows(IllegalArgumentException.class, () -> authService.login(uniqueName(), "heslo1234"));
+        assertThrows(IllegalArgumentException.class, () -> authService.login(uniqueName(), PASSWORD));
     }
 }
