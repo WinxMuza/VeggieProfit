@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import sk.upjs.veggieprofit.dao.ExpenseDao;
 import sk.upjs.veggieprofit.entity.Expense;
+import sk.upjs.veggieprofit.entity.ExpenseCategory;
 
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -37,6 +38,18 @@ public class MysqlExpenseDao implements ExpenseDao {
 
         long id = Objects.requireNonNull(keyHolder.getKey()).longValue();
         return expense.withId(id);
+    }
+
+    @Override
+    public boolean updateManualExpense(Long userId, Expense expense) {
+        String sql = "UPDATE expense e "
+                + "JOIN expense_category old_cat ON old_cat.id = e.expense_category_id "
+                + "JOIN expense_category new_cat ON new_cat.id = ? AND new_cat.user_id = old_cat.user_id "
+                + "SET e.expense_category_id = new_cat.id, e.expense_date = ?, e.amount = ?, e.description = ? "
+                + "WHERE e.id = ? AND old_cat.user_id = ? AND old_cat.name <> ? AND new_cat.name <> ?";
+        return jdbcTemplate.update(sql, expense.expenseCategoryId(), Date.valueOf(expense.expenseDate()),
+                expense.amount(), expense.description(), expense.id(), userId,
+                ExpenseCategory.WRITE_OFF, ExpenseCategory.WRITE_OFF) == 1;
     }
 
     @Override

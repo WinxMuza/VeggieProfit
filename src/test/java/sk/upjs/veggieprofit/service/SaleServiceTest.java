@@ -225,4 +225,13 @@ class SaleServiceTest {
         assertEquals(1, products.size());
         assertEquals(product.id(), products.getFirst().id());
     }
+
+    @Test
+    void differentPriceFromCatalogFailsAndSavesNothing() {
+        SaleLine line = new SaleLine(product, num("2"), num("0.50"));
+        assertThrows(IllegalArgumentException.class,
+                () -> saleService.createSale(userId, LocalDate.now(), List.of(line)));
+        assertNoSales();
+        assertEquals(0, num("10").compareTo(productDao.findById(product.id()).stock()));
+    }
 }

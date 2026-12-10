@@ -8,4 +8,9 @@ public record ExpenseCategory(Long id, Long userId, String name) {
     public ExpenseCategory withId(Long id){
         return new ExpenseCategory(id, userId, name);
     }
+
+    @Override
+    public String toString() {
+        return name;
+    }
 }

@@ -40,7 +40,7 @@
 
             <VBox spacing="5">
                 <Label text="Cena za jednotku (€)"/>
-                <TextField fx:id="priceField" promptText="napr. 1,50" prefWidth="140" prefHeight="36" minHeight="36"/>
+                <Label fx:id="priceLabel" text="—" prefWidth="140" prefHeight="36" minHeight="36"/>
             </VBox>
 
             <Button text="Pridať do predaja" onAction="#onAddLine" prefWidth="180" prefHeight="36" minHeight="36"/>
@@ -58,17 +58,13 @@
             </columnResizePolicy>
         </TableView>
 
-        <Label fx:id="messageLabel" wrapText="true"/>
-
         <HBox alignment="CENTER_LEFT" spacing="10">
-            <Label fx:id="totalLabel" text="Spolu: 0.00 €" styleClass="page-title"/>
+            <Label fx:id="messageLabel" wrapText="true"/>
             <Region HBox.hgrow="ALWAYS"/>
-
-            <Button text="Odobrať" onAction="#onRemoveLine" styleClass="secondary-button" prefWidth="110" prefHeight="36" minHeight="36"/>
-
-            <Button text="Zrušiť" onAction="#onClearCart" styleClass="secondary-button" prefWidth="110" prefHeight="36" minHeight="36"/>
-
-            <Button text="Uložiť predaj" onAction="#onSave" prefWidth="150" prefHeight="36" minHeight="36"/>
+            <Label fx:id="totalLabel" text="Spolu: 0.00 €" styleClass="section-title"/>
+            <Button text="Odobrať" onAction="#onRemoveLine" styleClass="secondary-button" prefHeight="36" minHeight="36"/>
+            <Button text="Zrušiť" onAction="#onClearCart" styleClass="secondary-button" prefHeight="36" minHeight="36"/>
+            <Button text="Uložiť predaj" onAction="#onSave" prefHeight="36" minHeight="36"/>
         </HBox>
     </VBox>
 </VBox>

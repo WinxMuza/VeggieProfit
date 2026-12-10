@@ -136,4 +136,33 @@ class ExpenseServiceTest {
         assertEquals(1, expenses.size());
         assertEquals(writeOff.id(), expenses.getFirst().expenseCategoryId());
     }
+
+    @Test
+    void updateChangesSelectedExpense() {
+        Expense saved = expenseService.create(userId, categoryId, LocalDate.now(), new BigDecimal("10.00"), null);
+        ExpenseCategory rent = expenseCategoryDao.save(new ExpenseCategory(null, userId, "Nájomné"));
+        LocalDate date = LocalDate.now().minusDays(1);
+
+        expenseService.update(userId, saved.id(), rent.id(), date, new BigDecimal("12.50"), " Nájom ");
+
+        assertEquals(List.of(new Expense(saved.id(), rent.id(), date, new BigDecimal("12.50"), "Nájom")),
+                expenseService.getExpenses(userId));
+    }
+
+    @Test
+    void updateRejectsWriteOffAndForeignExpense() {
+        ExpenseCategory writeOff = expenseCategoryDao.save(new ExpenseCategory(null, userId, ExpenseCategory.WRITE_OFF));
+        Expense automatic = expenseDao.save(new Expense(null, writeOff.id(), LocalDate.now(), new BigDecimal("4.00"), null));
+        Long otherUser = createUser();
+        ExpenseCategory foreignCategory = expenseCategoryDao.save(new ExpenseCategory(null, otherUser, "Energie"));
+        Expense foreign = expenseService.create(otherUser, foreignCategory.id(), LocalDate.now(), new BigDecimal("6.00"), null);
+
+        for (Expense expense : List.of(automatic, foreign)) {
+            assertThrows(IllegalArgumentException.class, () -> expenseService.update(
+                    userId, expense.id(), categoryId, LocalDate.now(), BigDecimal.ONE, "Zmena"));
+        }
+
+        assertEquals(List.of(automatic), expenseService.getExpenses(userId));
+        assertEquals(List.of(foreign), expenseService.getExpenses(otherUser));
+    }
 }

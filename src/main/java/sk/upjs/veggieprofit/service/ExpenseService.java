@@ -35,6 +35,19 @@ public class ExpenseService {
     public Expense create(Long userId, Long categoryId, LocalDate date,
                           BigDecimal amount, String description) {
 
+        return expenseDao.save(validatedExpense(userId, categoryId, date, amount, description));
+    }
+
+    public void update(Long userId, Long expenseId, Long categoryId, LocalDate date,
+                       BigDecimal amount, String description) {
+        Expense expense = validatedExpense(userId, categoryId, date, amount, description).withId(expenseId);
+        if (!expenseDao.updateManualExpense(userId, expense)) {
+            throw new IllegalArgumentException("Tento výdavok nie je možné upraviť!");
+        }
+    }
+
+    private Expense validatedExpense(Long userId, Long categoryId, LocalDate date,
+                                     BigDecimal amount, String description) {
         if (date == null) {
             throw new IllegalArgumentException("Zadajte dátum výdavku!");
         }
@@ -69,7 +82,6 @@ public class ExpenseService {
             throw new IllegalArgumentException("Vyberte kategóriu výdavku!");
         }
 
-        return expenseDao.save(new Expense(
-                null, categoryId, date, amount, description));
+        return new Expense(null, categoryId, date, amount, description);
     }
 }

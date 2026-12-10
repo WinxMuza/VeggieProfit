@@ -11,7 +11,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.util.StringConverter;
 import sk.upjs.veggieprofit.App;
 import sk.upjs.veggieprofit.Factory;
 import sk.upjs.veggieprofit.Session;
@@ -39,12 +38,18 @@ public class ExpensesController {
     @FXML private TableColumn<Expense, String> descriptionColumn;
     @FXML private TableColumn<Expense, BigDecimal> amountColumn;
     @FXML private Label messageLabel;
+    @FXML private Button editButton;
+    @FXML private Button saveButton;
 
     private final ExpenseService expenseService = Factory.INSTANCE.getExpenseService();
     private final ExpenseCategoryService expenseCategoryService =
             Factory.INSTANCE.getExpenseCategoryService();
 
     private final Map<Long, String> categoryNames = new HashMap<>();
+    private Expense editingExpense;
+    private FormValues addDraft;
+
+    private record FormValues(Long categoryId, LocalDate date, String amount, String description) {}
 
     @FXML
     void initialize() {
@@ -52,7 +57,18 @@ public class ExpensesController {
         datePicker.setValue(LocalDate.now());
         datePicker.setEditable(false);
 
-        categoryCombo.setConverter(categoryConverter());
+        expensesTable.getSelectionModel().selectedItemProperty().addListener((obs, previous, selected) ->
+                editButton.setDisable(!isEditable(selected)));
+
+        expensesTable.setRowFactory(table -> {
+            TableRow<Expense> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty() && isEditable(row.getItem())) {
+                    startEditing(row.getItem());
+                }
+            });
+            return row;
+        });
 
         setupColumns();
         expensesTable.setPlaceholder(new Label("Zatiaľ nemáte žiadne výdavky."));
@@ -73,7 +89,7 @@ public class ExpensesController {
     }
 
     @FXML
-    void onAdd(ActionEvent event) {
+    void onSave() {
         ExpenseCategory category = categoryCombo.getValue();
 
         if (category == null) {
@@ -84,13 +100,13 @@ public class ExpensesController {
         try {
             BigDecimal amount = parseNumber(amountField.getText());
 
-            expenseService.create(
-                    currentUserId(),
-                    category.id(),
-                    datePicker.getValue(),
-                    amount,
-                    descriptionField.getText()
-            );
+            LocalDate date = datePicker.getValue();
+            String description = descriptionField.getText();
+            if (editingExpense == null) {
+                expenseService.create(currentUserId(), category.id(), date, amount, description);
+            } else {
+                expenseService.update(currentUserId(), editingExpense.id(), category.id(), date, amount, description);
+            }
 
         } catch (NumberFormatException e) {
             showError("Zadajte platnú sumu, napr. 150,00!");
@@ -104,18 +120,64 @@ public class ExpensesController {
             return;
         }
 
-        amountField.clear();
-        descriptionField.clear();
-        categoryCombo.setValue(null);
-        datePicker.setValue(LocalDate.now());
+        String confirmation = editingExpense == null ? "Výdavok bol uložený." : "Výdavok bol upravený.";
+        resetForm();
 
         try {
             loadExpenses();
-            showSuccess("Výdavok bol uložený.");
+            showSuccess(confirmation);
         } catch (Exception e) {
             e.printStackTrace();
             showError("Výdavok bol uložený, ale zoznam sa nepodarilo obnoviť.");
         }
+    }
+
+    private boolean isEditable(Expense expense) {
+        return expense != null && !ExpenseCategory.WRITE_OFF.equals(categoryNames.get(expense.expenseCategoryId()));
+    }
+
+    @FXML
+    void onEditOrCancel() {
+        if (editingExpense != null) {
+            resetForm();
+            return;
+        }
+        Expense selected = expensesTable.getSelectionModel().getSelectedItem();
+        if (isEditable(selected)) {
+            startEditing(selected);
+        }
+    }
+
+    private void startEditing(Expense expense) {
+        ExpenseCategory category = categoryCombo.getValue();
+        addDraft = new FormValues(category == null ? null : category.id(), datePicker.getValue(),
+                amountField.getText(), descriptionField.getText());
+        editingExpense = expense;
+        fillForm(new FormValues(expense.expenseCategoryId(), expense.expenseDate(),
+                expense.amount().toPlainString(), expense.description()));
+        expensesTable.setDisable(true);
+        saveButton.setText("Uložiť zmeny");
+        editButton.setText("Zrušiť");
+        messageLabel.setText("");
+        amountField.requestFocus();
+    }
+
+    private void resetForm() {
+        editingExpense = null;
+        fillForm(addDraft == null ? new FormValues(null, LocalDate.now(), "", "") : addDraft);
+        addDraft = null;
+        expensesTable.setDisable(false);
+        expensesTable.getSelectionModel().clearSelection();
+        saveButton.setText("Pridať výdavok");
+        editButton.setText("Upraviť");
+        messageLabel.setText("");
+    }
+
+    private void fillForm(FormValues values) {
+        selectCategory(values.categoryId());
+        datePicker.setValue(values.date());
+        amountField.setText(values.amount());
+        descriptionField.setText(values.description());
     }
 
     @FXML
@@ -182,32 +244,23 @@ public class ExpensesController {
                 expenseService.getAvailableCategories(currentUserId())));
 
         if (selected != null) {
-            for (ExpenseCategory category : categoryCombo.getItems()) {
-                if (category.id().equals(selected.id())) {
-                    categoryCombo.setValue(category);
-                    break;
-                }
+            selectCategory(selected.id());
+        }
+    }
+
+    private void selectCategory(Long id) {
+        for (ExpenseCategory category : categoryCombo.getItems()) {
+            if (category.id().equals(id)) {
+                categoryCombo.setValue(category);
+                return;
             }
         }
+        categoryCombo.setValue(null);
     }
 
     private void loadExpenses() {
         expensesTable.setItems(FXCollections.observableArrayList(
                 expenseService.getExpenses(currentUserId())));
-    }
-
-    private StringConverter<ExpenseCategory> categoryConverter() {
-        return new StringConverter<>() {
-            @Override
-            public String toString(ExpenseCategory category) {
-                return category == null ? "" : category.name();
-            }
-
-            @Override
-            public ExpenseCategory fromString(String text) {
-                return null;
-            }
-        };
     }
 
     private BigDecimal parseNumber(String text) {

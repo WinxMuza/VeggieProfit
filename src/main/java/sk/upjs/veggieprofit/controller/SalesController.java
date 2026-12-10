@@ -37,7 +37,7 @@ public class SalesController {
     private TextField quantityField;
 
     @FXML
-    private TextField priceField;
+    private Label priceLabel;
 
     @FXML
     private TableView<SaleLine> cartTable;
@@ -81,13 +81,8 @@ public class SalesController {
             }
         });
 
-        productCombo.valueProperty().addListener((obs, oldValue, product) -> {
-            if (product != null) {
-                priceField.setText(product.salePrice().toPlainString());
-            } else {
-                priceField.clear();
-            }
-        });
+        productCombo.valueProperty().addListener((obs, oldValue, product) ->
+                priceLabel.setText(product == null ? "—" : formatPrice(product.salePrice())));
 
         setupColumns();
         cartTable.setItems(cart);
@@ -117,14 +112,12 @@ public class SalesController {
 
         try {
             BigDecimal quantity = parseNumber(quantityField.getText());
-            BigDecimal price = parseNumber(priceField.getText());
-
-            cart.add(new SaleLine(product, quantity, price));
+            cart.add(new SaleLine(product, quantity, product.salePrice()));
             quantityField.clear();
             messageLabel.setText("");
             updateTotal();
         } catch (NumberFormatException e) {
-            showError("Množstvo a cena musia byť čísla, napr. 2.5");
+            showError("Zadajte množstvo ako číslo, napr. 2,5.");
         }
     }
 
@@ -140,6 +133,7 @@ public class SalesController {
     @FXML
     void onClearCart() {
         cart.clear();
+        loadProducts();
         updateTotal();
         messageLabel.setText("");
     }

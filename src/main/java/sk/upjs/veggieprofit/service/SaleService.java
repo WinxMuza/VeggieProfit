@@ -98,6 +98,10 @@ public class SaleService {
                                     + "“ nie je možné predať!"
                     );
                 }
+                if (line.unitPrice().compareTo(product.salePrice()) != 0) {
+                    throw new IllegalArgumentException("Cena produktu „" + product.name()
+                            + "“ sa zmenila. Vyprázdnite košík cez Zrušiť a pridajte produkty znova.");
+                }
                 if (line.quantity().compareTo(product.stock()) > 0) {
                     throw new IllegalArgumentException(
                             "Na sklade je iba "
