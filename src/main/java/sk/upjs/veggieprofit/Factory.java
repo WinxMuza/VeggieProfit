@@ -34,7 +34,8 @@ public enum Factory {
     private SaleDao saleDao;
     private SaleItemDao saleItemDao;
     private SaleService saleService;
-
+    private AnalyticsDao analyticsDao;
+    private AnalyticsService analyticsService;
 
     public DataSource getDataSource() {
         if (dataSource == null) {
@@ -196,5 +197,19 @@ public enum Factory {
             );
         }
         return saleService;
+    }
+
+    public AnalyticsDao getAnalyticsDao() {
+        if (analyticsDao == null) {
+            analyticsDao = new MysqlAnalyticsDao(getJdbcTemplate());
+        }
+        return analyticsDao;
+    }
+
+    public AnalyticsService getAnalyticsService() {
+        if (analyticsService == null) {
+            analyticsService = new AnalyticsService(getAnalyticsDao());
+        }
+        return analyticsService;
     }
 }

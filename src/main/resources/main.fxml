@@ -29,7 +29,7 @@
             <Button text="Dodávky" onAction="#onDeliveries" prefWidth="140" prefHeight="40" minHeight="40"/>
             <Button text="Predaje" onAction="#onSales" prefWidth="140" prefHeight="40" minHeight="40"/>
             <Button text="Výdavky" onAction="#onExpenses" prefWidth="140" prefHeight="40" minHeight="40"/>
-            <Button text="Analytika" prefWidth="140" prefHeight="40" minHeight="40"/>
+            <Button text="Analytika" onAction="#onAnalytics" prefWidth="140" prefHeight="40" minHeight="40"/>
         </HBox>
 
         <Label text="Produkty, ktoré treba doobjednať:" wrapText="true"/>

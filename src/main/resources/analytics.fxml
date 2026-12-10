@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefWidth="900" prefHeight="620" stylesheets="@style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.veggieprofit.controller.AnalyticsController">
+
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="header-bar">
+        <padding><Insets top="14" right="20" bottom="14" left="20"/></padding>
+        <Hyperlink text="Domov" onAction="#onHome"/>
+        <Label text="Analytika" styleClass="header-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="welcomeLabel"/>
+        <Hyperlink text="Odhlásiť sa" onAction="#onLogout"/>
+    </HBox>
+
+    <VBox spacing="10" VBox.vgrow="ALWAYS">
+        <padding><Insets top="16" right="20" bottom="16" left="20"/></padding>
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Obdobie" styleClass="section-title"/>
+            <Label text="Od:"/>
+            <DatePicker fx:id="fromPicker" prefWidth="140"/>
+            <Label text="Do:"/>
+            <DatePicker fx:id="toPicker" prefWidth="140"/>
+            <Button text="Tento mesiac" onAction="#onThisMonth" styleClass="secondary-button"/>
+            <Button text="Minulý mesiac" onAction="#onLastMonth" styleClass="secondary-button"/>
+            <Button text="Tento rok" onAction="#onThisYear" styleClass="secondary-button"/>
+        </HBox>
+
+        <Label text="Prehľad za obdobie" styleClass="section-title">
+            <VBox.margin><Insets top="6"/></VBox.margin>
+        </Label>
+
+        <GridPane styleClass="summary-table" maxWidth="460">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+
+            <Label fx:id="revenueTitleLabel" text="Tržby" styleClass="summary-name" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <Label fx:id="revenueLabel" styleClass="summary-value" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Hrubý zisk" styleClass="summary-name" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <Label fx:id="grossProfitLabel" styleClass="summary-value" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="Výdavky" styleClass="summary-name" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <Label fx:id="expensesLabel" styleClass="summary-value" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Čistý zisk" styleClass="summary-name, summary-bold" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <Label fx:id="netProfitLabel" styleClass="summary-value, summary-bold" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        </GridPane>
+
+        <HBox spacing="20" VBox.vgrow="ALWAYS">
+            <padding><Insets top="6"/></padding>
+
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Top 10 najpredávanejších produktov" styleClass="section-title"/>
+                <TableView fx:id="topProductsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="productColumn" text="Produkt"/>
+                        <TableColumn fx:id="quantityColumn" text="Predané"/>
+                        <TableColumn fx:id="profitColumn" text="Zisk"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Výdavky podľa kategórií" styleClass="section-title"/>
+                <TableView fx:id="expensesTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="categoryColumn" text="Kategória"/>
+                        <TableColumn fx:id="amountColumn" text="Suma"/>
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+                    </columnResizePolicy>
+                </TableView>
+            </VBox>
+        </HBox>
+
+        <Label fx:id="messageLabel" wrapText="true" minHeight="-Infinity"/>
+    </VBox>
+</VBox>

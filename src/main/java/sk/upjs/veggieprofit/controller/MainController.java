@@ -74,6 +74,12 @@ public class MainController {
     @FXML
     void onExpenses(ActionEvent event) { switchScene("/expenses.fxml"); }
 
+    // otvori okno analytiky
+    @FXML
+    void onAnalytics(ActionEvent event) {
+        switchScene("/analytics.fxml");
+    }
+
     @FXML
     void initialize() {
         User user = Session.INSTANCE.getCurrentUser();

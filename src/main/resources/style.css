@@ -189,3 +189,33 @@
 .message-success {
     -fx-text-fill: #2f3e2f;
 }
+
+/* tabulka prehladu v analytike */
+.summary-table {
+    -fx-background-color: white;
+    -fx-border-color: #c8dcc6;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+.summary-name,
+.summary-value {
+    -fx-padding: 8 12 8 12;
+    -fx-border-color: transparent transparent #e8f2e6 transparent;
+}
+
+.summary-value {
+    -fx-alignment: CENTER_RIGHT;
+}
+
+.summary-bold {
+    -fx-font-weight: bold;
+}
+
+.profit-positive {
+    -fx-text-fill: #2e7d32;
+}
+
+.profit-negative {
+    -fx-text-fill: #c62828;
+}
