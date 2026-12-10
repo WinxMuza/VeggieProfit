@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -23,6 +24,7 @@ class MysqlExpenseDaoTest {
     private JdbcTemplate jdbc;
     private ExpenseDao expenseDao;
     private Long expenseCategoryId;
+    private Long userId;
 
     @BeforeEach
     void setUp() {
@@ -30,8 +32,7 @@ class MysqlExpenseDaoTest {
         expenseDao = new MysqlExpenseDao(jdbc);
 
         String name = "test_" + UUID.randomUUID().toString().substring(0, 8);
-        Long userId = new MysqlUserDao(jdbc).save(new User(null, name, "hash123", null)).id();
-        expenseCategoryId = new MysqlExpenseCategoryDao(jdbc)
+        userId = new MysqlUserDao(jdbc).save(new User(null, name, "hash123", null)).id();        expenseCategoryId = new MysqlExpenseCategoryDao(jdbc)
                 .save(new ExpenseCategory(null, userId, "Nájomné")).id();
     }
 
@@ -63,5 +64,41 @@ class MysqlExpenseDaoTest {
     void saveZeroAmountFails() {
         assertThrows(Exception.class, () -> expenseDao.save(new Expense(null, expenseCategoryId,
                 LocalDate.now(), BigDecimal.ZERO, "Nič")));
+    }
+
+    @Test
+    void findAllByUserIdReturnsOnlyOwnExpenses() {
+        String name = "test_" + UUID.randomUUID().toString().substring(0, 8);
+        Long otherUserId = new MysqlUserDao(jdbc)
+                .save(new User(null, name, "hash123", null)).id();
+
+        Long otherCategoryId = new MysqlExpenseCategoryDao(jdbc)
+                .save(new ExpenseCategory(null, otherUserId, "Energie")).id();
+
+        Expense saved = expenseDao.save(new Expense(null, expenseCategoryId,
+                LocalDate.now(), new BigDecimal("450.00"), "Nájomné"));
+
+        expenseDao.save(new Expense(null, otherCategoryId,
+                LocalDate.now(), new BigDecimal("100.00"), "Energie"));
+
+        List<Expense> expenses = expenseDao.findAllByUserId(userId);
+
+        assertEquals(1, expenses.size());
+        assertEquals(saved.id(), expenses.getFirst().id());
+    }
+
+    @Test
+    void findAllByUserIdReturnsNewestFirst() {
+        Expense newer = expenseDao.save(new Expense(null, expenseCategoryId,
+                LocalDate.of(2026, 12, 5), new BigDecimal("200.00"), "December"));
+
+        Expense older = expenseDao.save(new Expense(null, expenseCategoryId,
+                LocalDate.of(2026, 11, 5), new BigDecimal("150.00"), "November"));
+
+        List<Expense> expenses = expenseDao.findAllByUserId(userId);
+
+        assertEquals(2, expenses.size());
+        assertEquals(newer.id(), expenses.getFirst().id());
+        assertEquals(older.id(), expenses.getLast().id());
     }
 }

@@ -24,6 +24,8 @@ public enum Factory {
     private ProductService productService;
     private ExpenseDao expenseDao;
     private CategoryService categoryService;
+    private ExpenseCategoryService expenseCategoryService;
+    private ExpenseService expenseService;
     private SupplierDao supplierDao;
     private SupplierService supplierService;
     private DeliveryDao deliveryDao;
@@ -92,6 +94,13 @@ public enum Factory {
         return expenseCategoryDao;
     }
 
+    public ExpenseService getExpenseService() {
+        if (expenseService == null) {
+            expenseService = new ExpenseService(getExpenseDao(), getExpenseCategoryDao());
+        }
+        return expenseService;
+    }
+
     public ProductDao getProductDao(){
         if (productDao == null){
            productDao = new MysqlProductDao(getJdbcTemplate());
@@ -117,6 +126,13 @@ public enum Factory {
             categoryService = new CategoryService(getCategoryDao());
         }
         return categoryService;
+    }
+
+    public ExpenseCategoryService getExpenseCategoryService() {
+        if (expenseCategoryService == null) {
+            expenseCategoryService = new ExpenseCategoryService(getExpenseCategoryDao());
+        }
+        return expenseCategoryService;
     }
 
     public SupplierDao getSupplierDao() {

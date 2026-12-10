@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" prefWidth="380" prefHeight="440"
+      stylesheets="@style.css"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="sk.upjs.veggieprofit.controller.ExpenseCategoriesController">
+
+    <padding>
+        <Insets top="24" right="28" bottom="24" left="28"/>
+    </padding>
+
+    <Label text="Kategórie výdavkov" styleClass="page-title"/>
+
+    <ListView fx:id="categoryList" VBox.vgrow="ALWAYS"/>
+
+    <Label text="Názov"/>
+    <TextField fx:id="nameField" promptText="napr. Reklama"/>
+
+    <HBox spacing="10">
+        <Button text="Pridať" onAction="#onAdd" prefWidth="120"/>
+        <Button fx:id="renameButton"
+                text="Premenovať"
+                onAction="#onRename"
+                styleClass="secondary-button"
+                prefWidth="120"/>
+    </HBox>
+
+    <Label fx:id="messageLabel" wrapText="true" minHeight="-Infinity"/>
+
+    <HBox alignment="CENTER_RIGHT">
+        <Button text="Zavrieť" onAction="#onClose"
+                styleClass="secondary-button"/>
+    </HBox>
+</VBox>

@@ -9,6 +9,8 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.Objects;
+import sk.upjs.veggieprofit.dao.mapper.ExpenseRowMapper;
+import java.util.List;
 
 public class MysqlExpenseDao implements ExpenseDao {
 
@@ -35,5 +37,17 @@ public class MysqlExpenseDao implements ExpenseDao {
 
         long id = Objects.requireNonNull(keyHolder.getKey()).longValue();
         return expense.withId(id);
+    }
+
+    @Override
+    public List<Expense> findAllByUserId(Long userId) {
+        String sql = "SELECT e.id, e.expense_category_id, e.expense_date, "
+                + "e.amount, e.description "
+                + "FROM expense e "
+                + "JOIN expense_category ec ON e.expense_category_id = ec.id "
+                + "WHERE ec.user_id = ? "
+                + "ORDER BY e.expense_date DESC, e.id DESC";
+
+        return jdbcTemplate.query(sql, new ExpenseRowMapper(), userId);
     }
 }

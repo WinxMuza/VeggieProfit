@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefWidth="900" prefHeight="560" stylesheets="@style.css"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="sk.upjs.veggieprofit.controller.ExpensesController">
+
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="header-bar">
+        <padding>
+            <Insets top="14" right="20" bottom="14" left="20"/>
+        </padding>
+        <Hyperlink text="Domov" onAction="#onHome"/>
+        <Label text="Výdavky" styleClass="header-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="welcomeLabel"/>
+        <Hyperlink text="Odhlásiť sa" onAction="#onLogout"/>
+    </HBox>
+
+    <VBox spacing="12" VBox.vgrow="ALWAYS">
+        <padding>
+            <Insets top="20" right="20" bottom="20" left="20"/>
+        </padding>
+
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label text="Kategória"/>
+            <ComboBox fx:id="categoryCombo"
+                      promptText="Vyberte kategóriu"
+                      prefWidth="220"/>
+
+            <Button text="Kategórie výdavkov"
+                    onAction="#onCategories"
+                    styleClass="secondary-button"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Label text="Dátum"/>
+            <DatePicker fx:id="datePicker" prefWidth="160"/>
+        </HBox>
+
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label text="Suma (€)"/>
+            <TextField fx:id="amountField"
+                       promptText="napr. 150,00"
+                       prefWidth="130"/>
+
+            <Label text="Popis"/>
+            <TextField fx:id="descriptionField"
+                       promptText="napr. Platba za elektrinu"
+                       HBox.hgrow="ALWAYS"/>
+
+            <Button text="Pridať výdavok"
+                    onAction="#onAdd"
+                    prefWidth="150"
+                    prefHeight="36" minHeight="36"/>
+        </HBox>
+
+        <TableView fx:id="expensesTable"
+                   prefHeight="150"
+                   VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="dateColumn"
+                             text="Dátum" prefWidth="140"/>
+                <TableColumn fx:id="categoryColumn"
+                             text="Kategória" prefWidth="200"/>
+                <TableColumn fx:id="descriptionColumn"
+                             text="Popis" prefWidth="360"/>
+                <TableColumn fx:id="amountColumn"
+                             text="Suma (€)" prefWidth="160"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
+            </columnResizePolicy>
+        </TableView>
+
+        <Label fx:id="messageLabel" wrapText="true"/>
+
+    </VBox>
+</VBox>
