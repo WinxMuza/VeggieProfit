@@ -34,12 +34,12 @@
             </VBox>
 
             <VBox spacing="5">
-                <Label text="Množstvo"/>
+                <Label text="Množstvo (kg)"/>
                 <TextField fx:id="quantityField" promptText="napr. 2,5" prefWidth="120" prefHeight="36" minHeight="36"/>
             </VBox>
 
             <VBox spacing="5">
-                <Label text="Cena za jednotku (€)"/>
+                <Label text="Cena za kilogram (€)"/>
                 <Label fx:id="priceLabel" text="—" prefWidth="140" prefHeight="36" minHeight="36"/>
             </VBox>
 
@@ -49,8 +49,8 @@
         <TableView fx:id="cartTable" prefHeight="150" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="nameColumn" text="Produkt" prefWidth="340"/>
-                <TableColumn fx:id="quantityColumn" text="Množstvo" prefWidth="140"/>
-                <TableColumn fx:id="priceColumn" text="Cena za jednotku" prefWidth="190"/>
+                <TableColumn fx:id="quantityColumn" text="Množstvo(kg)" prefWidth="140"/>
+                <TableColumn fx:id="priceColumn" text="Cena za kilogram(€)" prefWidth="190"/>
                 <TableColumn fx:id="totalColumn" text="Spolu" prefWidth="190"/>
             </columns>
             <columnResizePolicy>

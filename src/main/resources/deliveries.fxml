@@ -36,9 +36,9 @@
             <ComboBox fx:id="productCombo" prefWidth="200"/>
             <Button text="+ Nový produkt" onAction="#onNewProduct" styleClass="secondary-button"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label text="Množstvo"/>
+            <Label text="Množstvo(kg)"/>
             <TextField fx:id="quantityField" prefWidth="80" promptText="napr. 20"/>
-            <Label text="Nákupná cena"/>
+            <Label text="Nákupná cena(€)"/>
             <TextField fx:id="priceField" prefWidth="80" promptText="napr. 0.80"/>
         </HBox>
 
@@ -49,8 +49,8 @@
         <TableView fx:id="cartTable" prefHeight="150" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="productColumn" text="Produkt" prefWidth="280"/>
-                <TableColumn fx:id="quantityColumn" text="Množstvo" prefWidth="140"/>
-                <TableColumn fx:id="priceColumn" text="Nákupná cena/ks" prefWidth="160"/>
+                <TableColumn fx:id="quantityColumn" text="Množstvo(kg)" prefWidth="140"/>
+                <TableColumn fx:id="priceColumn" text="Nákupná cena/ks(€)" prefWidth="160"/>
                 <TableColumn fx:id="totalColumn" text="Spolu" prefWidth="160"/>
             </columns>
             <columnResizePolicy>

@@ -31,12 +31,12 @@
 
         <TableView fx:id="productTable" prefHeight="150" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="nameColumn" text="Názov" prefWidth="200"/>
+                <TableColumn fx:id="nameColumn" text="Názov" prefWidth="190"/>
                 <TableColumn fx:id="categoryColumn" text="Kategória" prefWidth="130"/>
-                <TableColumn fx:id="priceColumn" text="Predajná cena" prefWidth="120"/>
-                <TableColumn fx:id="avgCostColumn" text="Priemerný nákup" prefWidth="150"/>
-                <TableColumn fx:id="stockColumn" text="Zásoba" prefWidth="90"/>
-                <TableColumn fx:id="minStockColumn" text="Min. zásoba" prefWidth="100"/>
+                <TableColumn fx:id="priceColumn" text="Predajná cena(€)" prefWidth="120"/>
+                <TableColumn fx:id="avgCostColumn" text="Priemerný nákup(€)" prefWidth="150"/>
+                <TableColumn fx:id="stockColumn" text="Zásoba(kg)" prefWidth="90"/>
+                <TableColumn fx:id="minStockColumn" text="Min. zásoba(kg)" prefWidth="110"/>
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>

@@ -17,7 +17,6 @@ public class AuthService {
     private final ExpenseCategoryDao expenseCategoryDao;
     private final TransactionTemplate transactionTemplate;
 
-    // Sluzba dostane vsetky DAO a transakcie zvonka (z Factory alebo z testu)
     public AuthService(UserDao userDao, CategoryDao categoryDao, ExpenseCategoryDao expenseCategoryDao, TransactionTemplate transactionTemplate) {
         this.userDao = userDao;
         this.categoryDao = categoryDao;
