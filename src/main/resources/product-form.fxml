@@ -23,7 +23,7 @@
     <Label text="Predajná cena (€)"/>
     <TextField fx:id="priceField" promptText="napr. 1.49"/>
 
-    <Label text="Minimálna zásoba"/>
+    <Label text="Minimálna zásoba (kg)"/>
     <TextField fx:id="minStockField" promptText="napr. 5"/>
 
     <Label fx:id="messageLabel" wrapText="true" minHeight="-Infinity"/>

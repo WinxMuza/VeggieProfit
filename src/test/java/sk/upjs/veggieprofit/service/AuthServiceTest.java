@@ -61,10 +61,10 @@ public class AuthServiceTest {
         List<String> expenseCategories = expenseCategoryDao.findAllByUserId(user.id()).stream()
                 .map(ExpenseCategory::name).toList();
 
-        assertEquals(2, categories.size());
+        assertEquals(Category.DEFAULTS.size(), categories.size());
         assertTrue(categories.containsAll(Category.DEFAULTS));
 
-        assertEquals(4, expenseCategories.size());
+        assertEquals(ExpenseCategory.DEFAULTS.size(), expenseCategories.size());
         assertTrue(expenseCategories.containsAll(ExpenseCategory.DEFAULTS));
     }
 

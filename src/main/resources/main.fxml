@@ -37,9 +37,9 @@
             <columns>
                 <TableColumn fx:id="nameColumn" text="Produkt" prefWidth="220"/>
                 <TableColumn fx:id="categoryColumn" text="Kategória" prefWidth="160"/>
-                <TableColumn fx:id="stockColumn" text="Zásoba" prefWidth="110"/>
-                <TableColumn fx:id="minStockColumn" text="Minimum" prefWidth="110"/>
-                <TableColumn fx:id="missingColumn" text="Chýba" prefWidth="110"/>
+                <TableColumn fx:id="stockColumn" text="Zásoba(kg)" prefWidth="110"/>
+                <TableColumn fx:id="minStockColumn" text="Minimum(kg)" prefWidth="110"/>
+                <TableColumn fx:id="missingColumn" text="Chýba(kg)" prefWidth="110"/>
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>

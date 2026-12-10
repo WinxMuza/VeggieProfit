@@ -4,7 +4,7 @@ import java.util.List;
 
 public record ExpenseCategory(Long id, Long userId, String name) {
     public static final String WRITE_OFF = "Odpis tovaru";
-    public static final List<String> DEFAULTS = List.of("Nájomné", "Energie", WRITE_OFF, "Iné");
+    public static final List<String> DEFAULTS = List.of("Nájomné", "Energie", WRITE_OFF);
     public ExpenseCategory withId(Long id){
         return new ExpenseCategory(id, userId, name);
     }
