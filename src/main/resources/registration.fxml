@@ -30,7 +30,7 @@
             <Insets />
          </VBox.margin>
       </Button>
-      <Label fx:id="messageLabel" minHeight="-Infinity">
+      <Label fx:id="messageLabel" minHeight="-Infinity" wrapText="true" maxWidth="300" textAlignment="CENTER">
          <VBox.margin>
             <Insets />
          </VBox.margin></Label>

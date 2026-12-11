@@ -49,13 +49,6 @@ public class LoginController {
         }
     }
 
-    @FXML
-    void initialize() {
-        assert messageLabel != null : "fx:id=\"messageLabel\" was not injected: check your FXML file 'login.fxml'.";
-        assert passwordField != null : "fx:id=\"passwordField\" was not injected: check your FXML file 'login.fxml'.";
-        assert usernameField != null : "fx:id=\"usernameField\" was not injected: check your FXML file 'login.fxml'.";
-
-    }
 
     private void switchScene(String fxmlPath) throws IOException {
 
@@ -63,6 +56,7 @@ public class LoginController {
         Parent root = loader.load();
         Stage stage = (Stage) usernameField.getScene().getWindow();
         stage.setScene(new Scene(root));
+        stage.sizeToScene();
         stage.centerOnScreen();
     }
 

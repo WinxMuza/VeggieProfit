@@ -24,18 +24,20 @@ public class AuthService {
         this.transactionTemplate = transactionTemplate;
     }
 
-    // Zaregistruje noveho pouzivatela: skontroluje udaje, zahesuje heslo a v jednej transakcii ulozi pouzivatela aj jeho predvolene kategorie
     public User register(String username, String password) {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("Zadajte používateľské meno!");
         }
         String cleanUsername = username.trim();
+        if (cleanUsername.length() > 50) {
+            throw new IllegalArgumentException("Meno môže mať najviac 50 znakov!");
+        }
         validatePassword(password);
         if (userDao.findByUsername(cleanUsername) != null) {
             throw new IllegalArgumentException("Používateľské meno už existuje!");
         }
         String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
-
+        //ulozi noveho pouzivatel'a a prida predvolene kategorie produktov a vydavkov
         return transactionTemplate.execute(status -> {
             User saved = userDao.save(new User(null, cleanUsername, passwordHash, null));
 
@@ -49,7 +51,6 @@ public class AuthService {
         });
     }
 
-    // Prihlasi pouzivatela a ulozi ho do Session, pri chybe nehovorime, ci je zle meno alebo heslo (bezpecnost)
     public void login(String username, String password) {
         if (username == null || password == null) {
             throw new IllegalArgumentException("Nesprávne meno alebo heslo!");
@@ -61,7 +62,6 @@ public class AuthService {
         Session.INSTANCE.setCurrentUser(user);
     }
 
-    // Skontroluje silu hesla podla pravidiel z prednasky
     private void validatePassword(String password) {
         if (password == null || password.isBlank()) {
             throw new IllegalArgumentException("Zadajte heslo!");

@@ -1,8 +1,6 @@
 package sk.upjs.veggieprofit.controller;
 
 import java.io.IOException;
-import java.net.URL;
-import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -57,17 +55,8 @@ public class RegistrationController {
             showError(e.getMessage());
         }
         catch (Exception e) {
-            e.printStackTrace();
-            showError("Nastala chyba, skúste znova.");
+            showError("Chyba: " + e.getMessage());
         }
-    }
-
-    @FXML
-    void initialize() {
-        assert messageLabel != null : "fx:id=\"messageLabel\" was not injected: check your FXML file 'registration.fxml'.";
-        assert passwordAgainField != null : "fx:id=\"passwordAgainField\" was not injected: check your FXML file 'registration.fxml'.";
-        assert passwordField != null : "fx:id=\"passwordField\" was not injected: check your FXML file 'registration.fxml'.";
-        assert usernameField != null : "fx:id=\"usernameField\" was not injected: check your FXML file 'registration.fxml'.";
     }
 
     private void switchScene(String fxmlPath) throws IOException {
@@ -76,6 +65,7 @@ public class RegistrationController {
         Parent root = loader.load();
         Stage stage = (Stage) usernameField.getScene().getWindow();
         stage.setScene(new Scene(root));
+        stage.sizeToScene();
         stage.centerOnScreen();
     }
 
