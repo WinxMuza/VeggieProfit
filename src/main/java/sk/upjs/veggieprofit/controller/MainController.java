@@ -17,10 +17,10 @@ import javafx.stage.Stage;
 import sk.upjs.veggieprofit.App;
 import sk.upjs.veggieprofit.Factory;
 import sk.upjs.veggieprofit.Session;
-import sk.upjs.veggieprofit.dao.CategoryDao;
 import sk.upjs.veggieprofit.entity.Category;
 import sk.upjs.veggieprofit.entity.Product;
 import sk.upjs.veggieprofit.entity.User;
+import sk.upjs.veggieprofit.service.CategoryService;
 import sk.upjs.veggieprofit.service.ProductService;
 
 public class MainController {
@@ -47,7 +47,7 @@ public class MainController {
     private Label welcomeLabel;
 
     private final ProductService productService = Factory.INSTANCE.getProductService();
-    private final CategoryDao categoryDao = Factory.INSTANCE.getCategoryDao();
+    private final CategoryService categoryService = Factory.INSTANCE.getCategoryService();
     private final Map<Long, String> categoryNames = new HashMap<>();
 
     @FXML
@@ -74,7 +74,6 @@ public class MainController {
     @FXML
     void onExpenses(ActionEvent event) { switchScene("/expenses.fxml"); }
 
-    // otvori okno analytiky
     @FXML
     void onAnalytics(ActionEvent event) {
         switchScene("/analytics.fxml");
@@ -85,16 +84,16 @@ public class MainController {
         User user = Session.INSTANCE.getCurrentUser();
         welcomeLabel.setText(user.username());
 
-        for (Category category : categoryDao.findAllByUserId(user.id())) {
-            categoryNames.put(category.id(), category.name());
+        for (Category category : categoryService.getCategories(user.id())) {
+            categoryNames.put(category.id(), category.name());      //zapisujeme do mapy id a meno kategory aby tabulkf ukazala nazov kategorie
         }
 
-        setupColumns();
-        lowStockTable.setPlaceholder(new Label("Všetky produkty majú dostatočnú zásobu"));
         lowStockTable.setItems(FXCollections.observableArrayList(productService.getLowStockProducts(user.id())));
+        lowStockTable.setPlaceholder(new Label("Všetky produkty majú dostatočnú zásobu"));
+        setupColumns();
 
     }
-
+    //co a ako sa zobrazuje v jednotlivych stlpcoch
     private void setupColumns() {
         nameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
         categoryColumn.setCellValueFactory(c -> new SimpleStringProperty(categoryNames.getOrDefault(c.getValue().categoryId(), "")));
@@ -104,7 +103,7 @@ public class MainController {
     }
 
     private String format(BigDecimal number) {
-        return number.stripTrailingZeros().toPlainString();
+        return number.stripTrailingZeros().toPlainString();     //mnozstvo bez zbytocnych nul
     }
 
     private void switchScene(String fxml) {

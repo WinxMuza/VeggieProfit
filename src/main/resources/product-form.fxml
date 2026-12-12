@@ -17,7 +17,7 @@
     <Label text="Kategória"/>
     <HBox spacing="8">
         <ComboBox fx:id="categoryCombo" promptText="Vyberte kategóriu" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
-        <Button text="Kategórie…" onAction="#onCategories" styleClass="secondary-button"/>
+        <Button text="Kategórie" onAction="#onCategories" styleClass="secondary-button"/>
     </HBox>
 
     <Label text="Predajná cena (€)"/>

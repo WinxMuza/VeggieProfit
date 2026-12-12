@@ -14,12 +14,16 @@ public class CategoryService {
         this.categoryDao = categoryDao;
     }
 
-    // Vsetky kategorie pouzivatela zoradene podla nazvu
     public List<Category> getCategories(Long userId) {
         return categoryDao.findAllByUserId(userId);
     }
 
-    // Vytvori novu kategoriu pre pouzivatela
+    private void validate(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Zadajte názov kategórie!");
+        }
+    }
+
     public Category create(Long userId, String name) {
         validate(name);
         try {
@@ -29,11 +33,9 @@ public class CategoryService {
         }
     }
 
-    // Premenuje kategoriu, iba ak patri tomuto pouzivatelovi a nie je predvolena
     public void rename(Long userId, Long categoryId, String newName) {
         validate(newName);
 
-        // Najdeme kategoriu medzi kategoriami tohto pouzivatela
         Category category = null;
         for (Category c : categoryDao.findAllByUserId(userId)) {
             if (c.id().equals(categoryId)) {
@@ -51,13 +53,6 @@ public class CategoryService {
             categoryDao.update(new Category(categoryId, userId, newName.trim()));
         } catch (DuplicateKeyException e) {
             throw new IllegalArgumentException("Kategória s týmto názvom už existuje!");
-        }
-    }
-
-    // Nazov kategorie nesmie byt prazdny
-    private void validate(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Zadajte názov kategórie!");
         }
     }
 }

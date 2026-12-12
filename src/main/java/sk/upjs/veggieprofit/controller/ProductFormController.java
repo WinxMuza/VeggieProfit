@@ -46,23 +46,16 @@ public class ProductFormController {
 
     private final ProductService productService = Factory.INSTANCE.getProductService();
     private final CategoryService categoryService = Factory.INSTANCE.getCategoryService();
-
-    // Upravovany produkt; null znamena, ze vytvarame novy
     private Product product;
-
-    // Ci sa nieco ulozilo - zisti si to okno, ktore formular otvorilo
     private boolean saved = false;
+    private Product savedProduct;       //null = novy produkt, inak uprava
 
-    // Novo vytvoreny produkt (iba v rezime "Novy produkt"), aby ho okno Dodavky hned vybralo
-    private Product savedProduct;
-
-    // Zavrie formular bez ulozenia
     @FXML
     void onCancel(ActionEvent event) {
         close();
     }
 
-    // Skontroluje cisla z policok a podla rezimu vytvori novy produkt alebo upravi existujuci
+    //pri novom produkte ho vytvori a ulozi , pri uprave zmeni existujuci produkt, ulozi a zatvori formular
     @FXML
     void onSave(ActionEvent event) {
         try {
@@ -72,11 +65,9 @@ public class ProductFormController {
             Long categoryId = category == null ? null : category.id();
             Long userId = Session.INSTANCE.getCurrentUser().id();
 
-            if (product == null) {
-                // Rezim "Novy produkt": zasoba a priemerna cena zacinaju na 0
+            if (product == null) {      //novy produkt
                 savedProduct = productService.create(userId, categoryId, nameField.getText(), price, minStock);
-            } else {
-                // Rezim "Upravit produkt": zasoba a priemerna cena sa nemenia
+            } else {    //uprava existujuceho produkta
                 productService.update(userId, product.id(), categoryId, nameField.getText(), price, minStock);
             }
             saved = true;
@@ -89,7 +80,6 @@ public class ProductFormController {
         }
     }
 
-    // Otvori okno kategorii; po zatvoreni znova nacita zoznam a ponecha vybranu kategoriu
     @FXML
     void onCategories(ActionEvent event) {
         try {
@@ -104,11 +94,9 @@ public class ProductFormController {
             dialog.setScene(new Scene(root));
             dialog.showAndWait();
 
-            // Nove alebo premenovane kategorie
             Category selected = categoryCombo.getValue();
-            categoryCombo.setItems(FXCollections.observableArrayList(
-                    categoryService.getCategories(Session.INSTANCE.getCurrentUser().id())));
-            if (selected != null) {
+            categoryCombo.setItems(FXCollections.observableArrayList(categoryService.getCategories(Session.INSTANCE.getCurrentUser().id())));
+            if (selected != null) {     //znova vyberie povodnu kategoriu podl'a id lebo nazov mohol sa zmenit'
                 for (Category c : categoryCombo.getItems()) {
                     if (c.id().equals(selected.id())) {
                         categoryCombo.setValue(c);
@@ -121,7 +109,6 @@ public class ProductFormController {
         }
     }
 
-    // Spusti sa pri otvoreni formulara: ComboBox bude zobrazovat nazov kategorie, nie cely record
     @FXML
     void initialize() {
         categoryCombo.setConverter(new StringConverter<>() {
@@ -137,18 +124,15 @@ public class ProductFormController {
         });
     }
 
-    // Vola okno, ktore formular otvorilo, hned po otvoreni:
-    // naplni zoznam kategorii a podla parametra product nastavi rezim formulara
+    //naplni formular pri novom produkte prazdne polia, pri uprave udaje vybraneho produktu
     public void setData(List<Category> categories, Product product) {
         this.product = product;
         categoryCombo.setItems(FXCollections.observableArrayList(categories));
 
         if (product == null) {
-            // Novy produkt: prazdne polia, minimalna zasoba 0
             titleLabel.setText("Nový produkt");
             minStockField.setText("0");
         } else {
-            // Uprava: predvyplnime udaje produktu a vyberieme jeho kategoriu
             titleLabel.setText("Upraviť produkt");
             nameField.setText(product.name());
             priceField.setText(product.salePrice().toPlainString());
@@ -161,35 +145,30 @@ public class ProductFormController {
         }
     }
 
-    // Ci sa po zatvoreni formulara nieco ulozilo (okno Produkty potom obnovi tabulku)
     public boolean isSaved() {
         return saved;
     }
 
-    // Novo vytvoreny produkt, alebo null (pri uprave alebo zruseni)
     public Product getSavedProduct() {
         return savedProduct;
     }
 
-    // Prevedie text z policka na cislo; akceptuje aj ciarku (1,49)
     private BigDecimal parseNumber(String text, String what) {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Zadajte " + what + "!");
         }
         try {
-            return new BigDecimal(text.trim().replace(',', '.'));
+            return new BigDecimal(text.trim().replace(',', '.'));       //prevedie text z policka na cislo, akceptuje aj ciarku
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Zadajte " + what + " ako číslo, napr. 1.49");
         }
     }
 
-    // Zavrie okno formulara
     private void close() {
         Stage stage = (Stage) nameField.getScene().getWindow();
         stage.close();
     }
 
-    // Zobrazi chybovu spravu pod polickami
     private void showError(String text) {
         messageLabel.getStyleClass().removeAll("message-success", "message-error");
         messageLabel.getStyleClass().add("message-error");

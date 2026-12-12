@@ -32,14 +32,14 @@
             <Button text="Analytika" onAction="#onAnalytics" prefWidth="140" prefHeight="40" minHeight="40"/>
         </HBox>
 
-        <Label text="Produkty, ktoré treba doobjednať:" wrapText="true"/>
+        <Label text="Produkty, ktoré treba doobjednať:" styleClass="section-title"/>
         <TableView fx:id="lowStockTable" prefHeight="150" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="nameColumn" text="Produkt" prefWidth="220"/>
                 <TableColumn fx:id="categoryColumn" text="Kategória" prefWidth="160"/>
-                <TableColumn fx:id="stockColumn" text="Zásoba(kg)" prefWidth="110"/>
-                <TableColumn fx:id="minStockColumn" text="Minimum(kg)" prefWidth="110"/>
-                <TableColumn fx:id="missingColumn" text="Chýba(kg)" prefWidth="110"/>
+                <TableColumn fx:id="stockColumn" text="Zásoba (kg)" prefWidth="110"/>
+                <TableColumn fx:id="minStockColumn" text="Minimum (kg)" prefWidth="110"/>
+                <TableColumn fx:id="missingColumn" text="Chýba (kg)" prefWidth="110"/>
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>

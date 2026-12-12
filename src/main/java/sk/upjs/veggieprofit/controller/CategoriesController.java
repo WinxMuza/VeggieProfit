@@ -23,7 +23,6 @@ public class CategoriesController {
 
     private final CategoryService categoryService = Factory.INSTANCE.getCategoryService();
 
-    // Prida novu kategoriu s nazvom z policka
     @FXML
     void onAdd(ActionEvent event) {
         try {
@@ -39,7 +38,6 @@ public class CategoriesController {
         }
     }
 
-    // Premenuje vybranu kategoriu na nazov z policka
     @FXML
     void onRename(ActionEvent event) {
         Category selected = categoryList.getSelectionModel().getSelectedItem();
@@ -60,17 +58,17 @@ public class CategoriesController {
         }
     }
 
-    // Zavrie okno
     @FXML
     void onClose(ActionEvent event) {
         Stage stage = (Stage) nameField.getScene().getWindow();
         stage.close();
     }
 
-    // Spusti sa pri otvoreni okna: nastavi zoznam a nacita kategorie
     @FXML
     void initialize() {
-        // Zoznam zobrazi nazov kategorie, nie cely record
+        loadCategories();
+
+        //ListView zobrazi nazov kategorie namiesto celeho objektu
         categoryList.setCellFactory(list -> new ListCell<>() {
             @Override
             protected void updateItem(Category category, boolean empty) {
@@ -78,8 +76,7 @@ public class CategoriesController {
                 setText(empty || category == null ? null : category.name());
             }
         });
-
-        // Po kliknuti na kategoriu sa jej nazov prenesie do policka;predvolene kategorie sa premenovat nedaju, preto tlacidlo vypneme
+        //pri vybere sa nazov skopiruje do policka, predvolene kategorie sa premenovat' nedaju
         categoryList.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, selected) -> {
             if (selected != null) {
                 nameField.setText(selected.name());
@@ -87,22 +84,16 @@ public class CategoriesController {
             renameButton.setDisable(selected == null || Category.DEFAULTS.contains(selected.name()));
         });
         renameButton.setDisable(true);
-
-        loadCategories();
     }
 
-    // Nacita kategorie prihlaseneho pouzivatela do zoznamu
     private void loadCategories() {
-        categoryList.setItems(FXCollections.observableArrayList(
-                categoryService.getCategories(currentUserId())));
+        categoryList.setItems(FXCollections.observableArrayList(categoryService.getCategories(currentUserId())));
     }
 
-    // id prihlaseneho pouzivatela
     private Long currentUserId() {
         return Session.INSTANCE.getCurrentUser().id();
     }
 
-    // Zobrazi spravu pod tlacidlami
     private void showMessage(String text) {
         messageLabel.setText(text);
     }
