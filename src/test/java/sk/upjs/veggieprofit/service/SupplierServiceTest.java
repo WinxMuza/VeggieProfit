@@ -19,7 +19,6 @@ class SupplierServiceTest {
     private SupplierDao supplierDao;
     private Long userId;
 
-    // Pred kazdym testom: novy pouzivatel bez dodavatelov
     @BeforeEach
     void setUp() {
         supplierDao = new MysqlSupplierDao(TestFactory.INSTANCE.getJdbcTemplate());
@@ -27,14 +26,12 @@ class SupplierServiceTest {
         userId = createUser();
     }
 
-    // Vytvori testovacieho pouzivatela a vrati jeho id
     private Long createUser() {
         String name = "test_" + UUID.randomUUID().toString().substring(0, 8);
         return new MysqlUserDao(TestFactory.INSTANCE.getJdbcTemplate())
                 .save(new User(null, name, "hash123", null)).id();
     }
 
-    // Prazdny telefon a email sa ulozia ako null, meno sa oreze
     @Test
     void createTrimsNameAndStoresEmptyAsNull() {
         Supplier created = supplierService.create(userId, "  Farma Novák  ", "", "  ");
@@ -46,23 +43,18 @@ class SupplierServiceTest {
         assertTrue(found.active());
     }
 
-    // Prazdne meno sa neulozi
     @Test
     void createBlankNameFails() {
-        assertThrows(IllegalArgumentException.class,
-                () -> supplierService.create(userId, "  ", null, null));
+        assertThrows(IllegalArgumentException.class, () -> supplierService.create(userId, "  ", null, null));
     }
 
-    // Dvaja dodavatelia s rovnakym menom (aj inymi velkymi pismenami) nejdu
     @Test
     void createDuplicateNameFails() {
         supplierService.create(userId, "Farma Novák", null, null);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> supplierService.create(userId, "farma novák", null, null));
+        assertThrows(IllegalArgumentException.class, () -> supplierService.create(userId, "farma novák", null, null));
     }
 
-    // Uprava bez zmeny mena nesmie hlasit duplicitu sama so sebou
     @Test
     void updateKeepingSameNameWorks() {
         Supplier created = supplierService.create(userId, "Farma Novák", null, null);
@@ -72,18 +64,15 @@ class SupplierServiceTest {
         assertEquals("0905123456", supplierDao.findById(created.id()).phone());
     }
 
-    // Cudzi pouzivatel nemoze upravit mojho dodavatela
     @Test
     void updateForeignSupplierFails() {
         Supplier mine = supplierService.create(userId, "Farma Novák", null, null);
         Long otherUserId = createUser();
 
-        assertThrows(IllegalArgumentException.class,
-                () -> supplierService.update(otherUserId, mine.id(), "Hack", null, null));
+        assertThrows(IllegalArgumentException.class, () -> supplierService.update(otherUserId, mine.id(), "Hack", null, null));
         assertEquals("Farma Novák", supplierDao.findById(mine.id()).name());
     }
 
-    // Deaktivovany dodavatel nie je v zozname aktivnych
     @Test
     void deactivatedSupplierIsNotActive() {
         Supplier created = supplierService.create(userId, "Farma Novák", null, null);

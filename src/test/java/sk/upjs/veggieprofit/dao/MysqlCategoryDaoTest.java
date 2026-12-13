@@ -19,29 +19,29 @@ public class MysqlCategoryDaoTest {
     private Long userId;
 
     @BeforeEach
-    void setUp(){
+    void setUp() {
         var jdbc = TestFactory.INSTANCE.getJdbcTemplate();
         categoryDao = new MysqlCategoryDao(jdbc);
         userDao = new MysqlUserDao(jdbc);
         userId = createUser();
     }
 
-    private Long createUser(){
-        String name = "test" + UUID.randomUUID().toString().substring(0,8);
+    private Long createUser() {
+        String name = "test" + UUID.randomUUID().toString().substring(0, 8);
         return userDao.save(new User(null, name, "hash123", null)).id();
     }
 
     @Test
-    void saveAssignsId(){
+    void saveAssignsId() {
         Category saved = categoryDao.save(new Category(null, userId, "Ovocie"));
         assertNotNull(saved.id());
         assertEquals("Ovocie", saved.name());
-        assertEquals(userId,saved.userId());
+        assertEquals(userId, saved.userId());
 
     }
 
     @Test
-    void findAllByUserIdReturnsOnlyOwnCategories(){
+    void findAllByUserIdReturnsOnlyOwnCategories() {
         Long otherUserId = createUser();
         categoryDao.save(new Category(null, userId, "Ovocie"));
         categoryDao.save(new Category(null, otherUserId, "Zelenina"));
@@ -58,7 +58,7 @@ public class MysqlCategoryDaoTest {
     }
 
     @Test
-    void updateRenamesCategory(){
+    void updateRenamesCategory() {
         Category saved = categoryDao.save(new Category(null, userId, "Ovocia"));
         categoryDao.update(new Category(saved.id(), userId, "Ovociaaa"));
         List<Category> categoryList = categoryDao.findAllByUserId(userId);

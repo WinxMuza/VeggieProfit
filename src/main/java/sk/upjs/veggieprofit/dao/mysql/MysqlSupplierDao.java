@@ -20,7 +20,6 @@ public class MysqlSupplierDao implements SupplierDao {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // Vsetci dodavatelia pouzivatela zoradeni podla mena
     @Override
     public List<Supplier> findAllByUserId(Long userId) {
         String sql = "SELECT id, user_id, name, phone, email, active FROM supplier "
@@ -28,7 +27,6 @@ public class MysqlSupplierDao implements SupplierDao {
         return jdbcTemplate.query(sql, rowMapper, userId);
     }
 
-    // Jeden dodavatel podla id, alebo null
     @Override
     public Supplier findById(Long id) {
         String sql = "SELECT id, user_id, name, phone, email, active FROM supplier WHERE id = ?";
@@ -36,7 +34,6 @@ public class MysqlSupplierDao implements SupplierDao {
         return suppliers.isEmpty() ? null : suppliers.getFirst();
     }
 
-    // Ulozi dodavatela a vrati ho s id z databazy
     @Override
     public Supplier save(Supplier supplier) {
         String sql = "INSERT INTO supplier (user_id, name, phone, email, active) VALUES (?, ?, ?, ?, ?)";
@@ -56,14 +53,12 @@ public class MysqlSupplierDao implements SupplierDao {
         return supplier.withId(id);
     }
 
-    // Zmeni meno, telefon a email (aktivitu meni setActive)
     @Override
     public void update(Supplier supplier) {
         String sql = "UPDATE supplier SET name = ?, phone = ?, email = ? WHERE id = ?";
         jdbcTemplate.update(sql, supplier.name(), supplier.phone(), supplier.email(), supplier.id());
     }
 
-    // Aktivuje alebo deaktivuje dodavatela
     @Override
     public void setActive(Long id, boolean active) {
         jdbcTemplate.update("UPDATE supplier SET active = ? WHERE id = ?", active, id);

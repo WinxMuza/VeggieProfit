@@ -18,7 +18,6 @@ public class MysqlDeliveryDao implements DeliveryDao {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // Ulozi dodavku a vrati ju s id z databazy
     @Override
     public Delivery save(Delivery delivery) {
         String sql = "INSERT INTO delivery (supplier_id, delivery_date) VALUES (?, ?)";

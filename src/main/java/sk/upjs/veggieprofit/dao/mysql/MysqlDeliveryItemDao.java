@@ -20,7 +20,6 @@ public class MysqlDeliveryItemDao implements DeliveryItemDao {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // Ulozi polozku dodavky a vrati ju s id z databazy
     @Override
     public DeliveryItem save(DeliveryItem item) {
         String sql = "INSERT INTO delivery_item (delivery_id, product_id, quantity, purchase_price) "
@@ -40,7 +39,6 @@ public class MysqlDeliveryItemDao implements DeliveryItemDao {
         return item.withId(id);
     }
 
-    // Vsetky polozky jednej dodavky
     @Override
     public List<DeliveryItem> findAllByDeliveryId(Long deliveryId) {
         String sql = "SELECT id, delivery_id, product_id, quantity, purchase_price "

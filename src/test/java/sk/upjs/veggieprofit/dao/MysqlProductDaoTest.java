@@ -45,8 +45,7 @@ public class MysqlProductDaoTest {
     }
 
     private Product newProduct(Long catId, String name, String price) {
-        return new Product(null, catId, name, new BigDecimal(price),
-                new BigDecimal("5"), BigDecimal.ZERO, BigDecimal.ZERO, true);
+        return new Product(null, catId, name, new BigDecimal(price), new BigDecimal("5"), BigDecimal.ZERO, BigDecimal.ZERO, true);
     }
 
     private void assertSameNumber(String expected, BigDecimal actual) {

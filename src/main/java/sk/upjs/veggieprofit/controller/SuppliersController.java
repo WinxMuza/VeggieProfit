@@ -15,21 +15,41 @@ import java.util.List;
 
 public class SuppliersController {
 
-    @FXML private TableView<Supplier> supplierTable;
-    @FXML private TableColumn<Supplier, String> nameColumn;
-    @FXML private TableColumn<Supplier, String> phoneColumn;
-    @FXML private TableColumn<Supplier, String> emailColumn;
-    @FXML private CheckBox showInactiveCheckBox;
-    @FXML private TextField nameField;
-    @FXML private TextField phoneField;
-    @FXML private TextField emailField;
-    @FXML private Button editButton;
-    @FXML private Button toggleActiveButton;
-    @FXML private Label messageLabel;
+    @FXML
+    private TableView<Supplier> supplierTable;
+
+    @FXML
+    private TableColumn<Supplier, String> nameColumn;
+
+    @FXML
+    private TableColumn<Supplier, String> phoneColumn;
+
+    @FXML
+    private TableColumn<Supplier, String> emailColumn;
+
+    @FXML
+    private CheckBox showInactiveCheckBox;
+
+    @FXML
+    private TextField nameField;
+
+    @FXML
+    private TextField phoneField;
+
+    @FXML
+    private TextField emailField;
+
+    @FXML
+    private Button editButton;
+
+    @FXML
+    private Button toggleActiveButton;
+
+    @FXML
+    private Label messageLabel;
 
     private final SupplierService supplierService = Factory.INSTANCE.getSupplierService();
 
-    // Prida noveho dodavatela s udajmi z policok
     @FXML
     void onAdd(ActionEvent event) {
         try {
@@ -45,7 +65,6 @@ public class SuppliersController {
         }
     }
 
-    // Ulozi zmeny vybraneho dodavatela (nazov, telefon, email)
     @FXML
     void onEdit(ActionEvent event) {
         Supplier selected = supplierTable.getSelectionModel().getSelectedItem();
@@ -53,8 +72,7 @@ public class SuppliersController {
             return;
         }
         try {
-            supplierService.update(currentUserId(), selected.id(),
-                    nameField.getText(), phoneField.getText(), emailField.getText());
+            supplierService.update(currentUserId(), selected.id(), nameField.getText(), phoneField.getText(), emailField.getText());
             clearFields();
             loadSuppliers();
             showMessage("Dodávateľ bol upravený.");
@@ -66,7 +84,6 @@ public class SuppliersController {
         }
     }
 
-    // Deaktivuje aktivneho dodavatela alebo znova aktivuje neaktivneho
     @FXML
     void onToggleActive(ActionEvent event) {
         Supplier selected = supplierTable.getSelectionModel().getSelectedItem();
@@ -85,25 +102,25 @@ public class SuppliersController {
             loadSuppliers();
         } catch (IllegalArgumentException e) {
             showMessage(e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            showMessage("Nastala chyba, skúste znova.");
         }
     }
 
-    // Zavrie okno
     @FXML
     void onClose(ActionEvent event) {
         Stage stage = (Stage) supplierTable.getScene().getWindow();
         stage.close();
     }
 
-    // Spusti sa pri otvoreni okna: nastavi tabulku, filter a nacita dodavatelov
     @FXML
     void initialize() {
         nameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
-        // Prazdny telefon/email (null) zobrazime ako prazdne policko
         phoneColumn.setCellValueFactory(c -> new SimpleStringProperty(orEmpty(c.getValue().phone())));
         emailColumn.setCellValueFactory(c -> new SimpleStringProperty(orEmpty(c.getValue().email())));
 
-        // Po kliknuti na dodavatela sa jeho udaje prenesu do policok (na upravu)
+        //pri vybere sa udaje dodavatel'a skopiruju do policok a zapnu sa tlacidla
         supplierTable.getSelectionModel().selectedItemProperty().addListener((obs, oldValue, selected) -> {
             if (selected != null) {
                 nameField.setText(selected.name());
@@ -113,32 +130,26 @@ public class SuppliersController {
             updateButtons(selected);
         });
 
+        //pri zmene checkboxu sa zoznam znova nacita
         showInactiveCheckBox.selectedProperty().addListener((obs, oldValue, newValue) -> loadSuppliers());
 
         loadSuppliers();
         updateButtons(null);
     }
 
-    // Nacita dodavatelov: bez zaskrtnutia iba aktivnych, so zaskrtnutim iba neaktivnych
     private void loadSuppliers() {
         boolean showInactive = showInactiveCheckBox.isSelected();
-        List<Supplier> suppliers = supplierService.getSuppliers(currentUserId()).stream()
-                .filter(s -> showInactive ? !s.active() : s.active())
-                .toList();
+        List<Supplier> suppliers = supplierService.getSuppliers(currentUserId()).stream().filter(s -> showInactive ? !s.active() : s.active()).toList();
         supplierTable.setItems(FXCollections.observableArrayList(suppliers));
-        supplierTable.setPlaceholder(new Label(showInactive
-                ? "Nemáte žiadnych neaktívnych dodávateľov."
-                : "Zatiaľ nemáte žiadnych dodávateľov."));
+        supplierTable.setPlaceholder(new Label(showInactive ? "Nemáte žiadnych neaktívnych dodávateľov." : "Zatiaľ nemáte žiadnych dodávateľov."));
     }
 
-    // Upravit a Deaktivovat funguju iba, ked je vybrany dodavatel
     private void updateButtons(Supplier selected) {
         editButton.setDisable(selected == null);
         toggleActiveButton.setDisable(selected == null);
         toggleActiveButton.setText(selected != null && !selected.active() ? "Aktivovať" : "Deaktivovať");
     }
 
-    // Vyprazdni policka a zrusi vyber v tabulke
     private void clearFields() {
         supplierTable.getSelectionModel().clearSelection();
         nameField.clear();
@@ -146,17 +157,14 @@ public class SuppliersController {
         emailField.clear();
     }
 
-    // null -> prazdny text
     private String orEmpty(String value) {
         return value == null ? "" : value;
     }
 
-    // id prihlaseneho pouzivatela
     private Long currentUserId() {
         return Session.INSTANCE.getCurrentUser().id();
     }
 
-    // Zobrazi spravu pod tlacidlami
     private void showMessage(String text) {
         messageLabel.setText(text);
     }

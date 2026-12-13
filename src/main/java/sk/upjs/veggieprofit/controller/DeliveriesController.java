@@ -29,28 +29,51 @@ import java.util.ArrayList;
 
 public class DeliveriesController {
 
-    @FXML private Label welcomeLabel;
-    @FXML private ComboBox<Supplier> supplierCombo;
-    @FXML private DatePicker datePicker;
-    @FXML private ComboBox<Product> productCombo;
-    @FXML private TextField quantityField;
-    @FXML private TextField priceField;
-    @FXML private TableView<DeliveryLine> cartTable;
-    @FXML private TableColumn<DeliveryLine, String> productColumn;
-    @FXML private TableColumn<DeliveryLine, String> quantityColumn;
-    @FXML private TableColumn<DeliveryLine, String> priceColumn;
-    @FXML private TableColumn<DeliveryLine, String> totalColumn;
-    @FXML private Label totalLabel;
-    @FXML private Label messageLabel;
+    @FXML
+    private Label welcomeLabel;
+
+    @FXML
+    private ComboBox<Supplier> supplierCombo;
+
+    @FXML
+    private DatePicker datePicker;
+
+    @FXML
+    private ComboBox<Product> productCombo;
+
+    @FXML
+    private TextField quantityField;
+
+    @FXML
+    private TextField priceField;
+
+    @FXML
+    private TableView<DeliveryLine> cartTable;
+
+    @FXML
+    private TableColumn<DeliveryLine, String> productColumn;
+
+    @FXML
+    private TableColumn<DeliveryLine, String> quantityColumn;
+
+    @FXML
+    private TableColumn<DeliveryLine, String> priceColumn;
+
+    @FXML
+    private TableColumn<DeliveryLine, String> totalColumn;
+
+    @FXML
+    private Label totalLabel;
+
+    @FXML
+    private Label messageLabel;
 
     private final DeliveryService deliveryService = Factory.INSTANCE.getDeliveryService();
     private final SupplierService supplierService = Factory.INSTANCE.getSupplierService();
     private final CategoryService categoryService = Factory.INSTANCE.getCategoryService();
-
-    // Polozky novej dodavky, kym nie su ulozene
     private final ObservableList<DeliveryLine> cart = FXCollections.observableArrayList();
 
-    // Prida polozku do dodavky (do databazy sa este nic neuklada)
+    //prida riadok do kosika
     @FXML
     void onAddLine(ActionEvent event) {
         Product product = productCombo.getValue();
@@ -58,7 +81,6 @@ public class DeliveriesController {
             showError("Vyberte produkt!");
             return;
         }
-        // Jeden produkt iba raz v dodavke
         boolean alreadyInCart = cart.stream().anyMatch(line -> line.product().id().equals(product.id()));
         if (alreadyInCart) {
             showError("Produkt už je v dodávke. Odoberte ho a pridajte znova.");
@@ -76,7 +98,6 @@ public class DeliveriesController {
         }
     }
 
-    // Odoberie vybranu polozku z dodavky
     @FXML
     void onRemoveLine(ActionEvent event) {
         DeliveryLine selected = cartTable.getSelectionModel().getSelectedItem();
@@ -86,14 +107,13 @@ public class DeliveriesController {
         }
     }
 
-    // Vyprazdni celu dodavku
     @FXML
     void onClearCart(ActionEvent event) {
         cart.clear();
         updateTotal();
     }
 
-    // Ulozi celu dodavku cez DeliveryService (zvysi zasoby a prepocita priemerne ceny)
+    //ulozi celu dodavku z kosika naraz
     @FXML
     void onSave(ActionEvent event) {
         Supplier supplier = supplierCombo.getValue();
@@ -104,7 +124,7 @@ public class DeliveriesController {
                     new ArrayList<>(cart));
             cart.clear();
             updateTotal();
-            loadProducts(null);   // zmenili sa zasoby a priemerne ceny
+            loadProducts(null);
             showSuccess("Dodávka bola uložená.");
         } catch (IllegalArgumentException e) {
             showError(e.getMessage());
@@ -114,7 +134,6 @@ public class DeliveriesController {
         }
     }
 
-    // Otvori okno Dodavatelia; po zatvoreni znova nacita zoznam (novi, upraveni, deaktivovani)
     @FXML
     void onSuppliers(ActionEvent event) {
         try {
@@ -129,14 +148,14 @@ public class DeliveriesController {
             dialog.setScene(new Scene(root));
             dialog.showAndWait();
 
-            loadSuppliers(null);   // vybrany dodavatel ostane vybrany (ak je stale aktivny)
+            loadSuppliers();
         } catch (Exception e) {
             e.printStackTrace();
             showError("Nepodarilo sa otvoriť okno dodávateľov!");
         }
     }
 
-    // Novy produkt: otvori formular produktu a po ulozeni produkt hned vyberie
+    //otvori formular noveho produktu a po ulozeni ho hned vyberie v zozname
     @FXML
     void onNewProduct(ActionEvent event) {
         try {
@@ -165,20 +184,17 @@ public class DeliveriesController {
         }
     }
 
-    // Navrat do hlavneho okna
     @FXML
     void onHome(ActionEvent event) {
         switchScene("/main.fxml");
     }
 
-    // Odhlasenie a navrat na prihlasovaciu obrazovku
     @FXML
     void onLogout(ActionEvent event) {
         Session.INSTANCE.logout();
         switchScene("/login.fxml");
     }
 
-    // Spusti sa pri otvoreni okna: nastavi hlavicku, zoznamy, tabulku a nacita data
     @FXML
     void initialize() {
         welcomeLabel.setText(Session.INSTANCE.getCurrentUser().username());
@@ -187,7 +203,7 @@ public class DeliveriesController {
         supplierCombo.setConverter(supplierConverter());
         productCombo.setConverter(productConverter());
 
-        // Po vybere produktu predvyplnime jeho priemernu nakupnu cenu (ak uz nejaku ma)
+        //pri vybere produktu sa do ceny predvyplni jeho priemerna nakupna cena
         productCombo.valueProperty().addListener((obs, oldValue, p) -> {
             if (p != null && p.avgCost().signum() > 0) {
                 priceField.setText(p.avgCost().setScale(2, RoundingMode.HALF_UP).toPlainString());
@@ -196,32 +212,30 @@ public class DeliveriesController {
             }
         });
 
-        setupColumns();
         cartTable.setItems(cart);
         cartTable.setPlaceholder(new Label("Pridajte produkty do dodávky."));
-
-        loadSuppliers(null);
+        setupColumns();
+        loadSuppliers();
         loadProducts(null);
         updateTotal();
     }
 
-    // Nacita aktivnych dodavatelov; ak je zadane id, toho vyberie, inak ponecha vyber
-    private void loadSuppliers(Long selectId) {
+    //nacita aktivnych dodavatel'ov a ponecha vybraneho
+    private void loadSuppliers() {
         Supplier selected = supplierCombo.getValue();
-        supplierCombo.setItems(FXCollections.observableArrayList(
-                supplierService.getActiveSuppliers(currentUserId())));
-        Long idToSelect = selectId != null ? selectId : (selected == null ? null : selected.id());
-        for (Supplier s : supplierCombo.getItems()) {
-            if (s.id().equals(idToSelect)) {
-                supplierCombo.setValue(s);
+        supplierCombo.setItems(FXCollections.observableArrayList(supplierService.getActiveSuppliers(currentUserId())));
+        if (selected != null) {
+            for (Supplier s : supplierCombo.getItems()) {
+                if (s.id().equals(selected.id())) {
+                    supplierCombo.setValue(s);
+                }
             }
         }
     }
 
-    // Nacita aktivne produkty; ak je zadane id, ten produkt vyberie
+    //nacita produkty na objednanie, ak je zadane id, vyberie dany produkt
     private void loadProducts(Long selectId) {
-        productCombo.setItems(FXCollections.observableArrayList(
-                deliveryService.getOrderableProducts(currentUserId())));
+        productCombo.setItems(FXCollections.observableArrayList(deliveryService.getOrderableProducts(currentUserId())));
         if (selectId != null) {
             for (Product p : productCombo.getItems()) {
                 if (p.id().equals(selectId)) {
@@ -231,7 +245,6 @@ public class DeliveriesController {
         }
     }
 
-    // Nastavi, co sa zobrazuje v stlpcoch tabulky
     private void setupColumns() {
         productColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().product().name()));
         quantityColumn.setCellValueFactory(c -> new SimpleStringProperty(formatQuantity(c.getValue().quantity())));
@@ -239,7 +252,6 @@ public class DeliveriesController {
         totalColumn.setCellValueFactory(c -> new SimpleStringProperty(formatPrice(c.getValue().total())));
     }
 
-    // Prepocita celkovu sumu dodavky
     private void updateTotal() {
         BigDecimal sum = BigDecimal.ZERO;
         for (DeliveryLine line : cart) {
@@ -248,7 +260,7 @@ public class DeliveriesController {
         totalLabel.setText("Spolu: " + formatPrice(sum));
     }
 
-    // ComboBox dodavatelov zobrazi nazov dodavatela
+    //ako zobrazujeme dodavatel'ov v ComboBoxe
     private StringConverter<Supplier> supplierConverter() {
         return new StringConverter<>() {
             @Override
@@ -263,7 +275,7 @@ public class DeliveriesController {
         };
     }
 
-    // ComboBox produktov zobrazi nazov a zasobu: "Jablko (na sklade 20)"
+    //ako zobrazujeme produkty v ComboBoxe
     private StringConverter<Product> productConverter() {
         return new StringConverter<>() {
             @Override
@@ -278,7 +290,7 @@ public class DeliveriesController {
         };
     }
 
-    // Text z policka na cislo; akceptuje aj ciarku (2,5)
+    //prevedie text na cislo akceptuje aj ciarku
     private BigDecimal parseNumber(String text) {
         if (text == null || text.isBlank()) {
             throw new NumberFormatException();
@@ -286,22 +298,18 @@ public class DeliveriesController {
         return new BigDecimal(text.trim().replace(',', '.'));
     }
 
-    // Cena na 2 desatinne miesta so znakom eura
     private String formatPrice(BigDecimal price) {
         return price.setScale(2, RoundingMode.HALF_UP).toPlainString() + " €";
     }
 
-    // Mnozstvo bez zbytocnych nul
     private String formatQuantity(BigDecimal quantity) {
         return quantity.stripTrailingZeros().toPlainString();
     }
 
-    // id prihlaseneho pouzivatela
     private Long currentUserId() {
         return Session.INSTANCE.getCurrentUser().id();
     }
 
-    // Vymeni obsah okna za inu obrazovku
     private void switchScene(String fxml) {
         try {
             FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
@@ -315,14 +323,12 @@ public class DeliveriesController {
         }
     }
 
-    // Zobrazi chybovu spravu
     private void showError(String text) {
         messageLabel.getStyleClass().removeAll("message-success", "message-error");
         messageLabel.getStyleClass().add("message-error");
         messageLabel.setText(text);
     }
 
-    // Zobrazi spravu o uspechu
     private void showSuccess(String text) {
         messageLabel.getStyleClass().removeAll("message-success", "message-error");
         messageLabel.getStyleClass().add("message-success");

@@ -37,15 +37,12 @@ public class DeliveryService {
         this.transactionTemplate = transactionTemplate;
     }
 
-    // Produkty, ktore sa daju objednat: vsetky aktivne (aj so zasobou 0)
+    //aktivne produkty, ktore sa daju objednat'
     public List<Product> getOrderableProducts(Long userId) {
-        return productService.getProducts(userId).stream()
-                .filter(Product::active)
-                .toList();
+        return productService.getProducts(userId).stream().filter(Product::active).toList();
     }
 
-    // Ulozi dodavku: skontroluje udaje a v jednej transakcii ulozi dodavku, jej polozky,
-    // zvysi zasoby a prepocita priemernu nakupnu cenu produktov
+    //skontroluje dodavku a v jednej transakcii ulozi dodavku jej polozky a zmeni zasobu a priemernu cenu produktov
     public Delivery createDelivery(Long userId, Long supplierId, LocalDate date, List<DeliveryLine> lines) {
         if (date == null) {
             throw new IllegalArgumentException("Zadajte dátum dodávky!");
@@ -58,7 +55,6 @@ public class DeliveryService {
             throw new IllegalArgumentException("Pridajte aspoň jednu položku!");
         }
 
-        // Aktualne produkty pouzivatela z databazy (vlastnictvo a aktivita)
         Map<Long, Product> own = new HashMap<>();
         for (Product p : productService.getProducts(userId)) {
             own.put(p.id(), p);
@@ -76,21 +72,17 @@ public class DeliveryService {
             if (p == null || !p.active()) {
                 throw new IllegalArgumentException("Produkt „" + line.product().name() + "“ nie je možné objednať!");
             }
-            // Jeden produkt iba raz v dodavke (v databaze je UNIQUE (delivery_id, product_id))
             if (!seen.add(p.id())) {
                 throw new IllegalArgumentException("Produkt „" + p.name() + "“ je v dodávke viackrát!");
             }
         }
 
-        // Transakcia: dodavka + vsetky polozky + nove zasoby a ceny, alebo nic
         return transactionTemplate.execute(status -> {
             Delivery delivery = deliveryDao.save(new Delivery(null, supplierId, date));
             for (DeliveryLine line : lines) {
-                // Produkt citame znova, aby sme pocitali s aktualnou zasobou
                 Product p = productDao.findById(line.product().id());
 
-                deliveryItemDao.save(new DeliveryItem(null, delivery.id(), p.id(),
-                        line.quantity(), line.purchasePrice()));
+                deliveryItemDao.save(new DeliveryItem(null, delivery.id(), p.id(), line.quantity(), line.purchasePrice()));
 
                 BigDecimal newStock = p.stock().add(line.quantity());
                 BigDecimal newAvgCost = newAverageCost(p.stock(), p.avgCost(), line.quantity(), line.purchasePrice());
@@ -100,15 +92,14 @@ public class DeliveryService {
         });
     }
 
-    // Vazeny priemer: (zasoba x stara cena + mnozstvo x nova cena) / (zasoba + mnozstvo), na 4 desatinne miesta
-    static BigDecimal newAverageCost(BigDecimal stock, BigDecimal avgCost,
-                                     BigDecimal quantity, BigDecimal purchasePrice) {
+    //(stara zasoba x stara cena + nove mnozstvo x nova cena) / celkove mnozstvo
+    static BigDecimal newAverageCost(BigDecimal stock, BigDecimal avgCost, BigDecimal quantity, BigDecimal purchasePrice) {
         BigDecimal oldValue = stock.multiply(avgCost);
         BigDecimal newValue = quantity.multiply(purchasePrice);
         return oldValue.add(newValue).divide(stock.add(quantity), 4, RoundingMode.HALF_UP);
     }
 
-    // Dodavatel musi existovat, patrit pouzivatelovi a byt aktivny
+    //dodavatel' musi byt vybrany vlastny a aktivny
     private void checkSupplier(Long userId, Long supplierId) {
         Supplier supplier = supplierId == null ? null : supplierDao.findById(supplierId);
         if (supplier == null || !supplier.userId().equals(userId) || !supplier.active()) {

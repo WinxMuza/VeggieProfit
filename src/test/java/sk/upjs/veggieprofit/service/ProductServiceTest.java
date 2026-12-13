@@ -29,7 +29,7 @@ class ProductServiceTest {
     private Long userId;
     private Long categoryId;
 
-    // Pred kazdym testom: novy pouzivatel, jeho kategoria a kategoria vydavkov "Odpis tovaru"
+    //novy pouzivatel, jeho kategoria a kategoria vydavkov Odpis tovaru pred kazdym testom
     @BeforeEach
     void setUp() {
         jdbc = TestFactory.INSTANCE.getJdbcTemplate();
@@ -45,18 +45,15 @@ class ProductServiceTest {
         expenseCategoryDao.save(new ExpenseCategory(null, userId, "Odpis tovaru"));
     }
 
-    // Vytvori testovacieho pouzivatela s unikatnym menom a vrati jeho id
     private Long createUser() {
         String name = "test_" + UUID.randomUUID().toString().substring(0, 8);
         return userDao.save(new User(null, name, "hash123", null)).id();
     }
 
-    // Skratka na vytvorenie cisla BigDecimal z textu
     private BigDecimal num(String value) {
         return new BigDecimal(value);
     }
 
-    // Novy produkt sa ulozi so zasobou 0, je aktivny a nazov sa oreze o medzery
     @Test
     void createSavesProductWithZeroStock() {
         Product created = productService.create(userId, categoryId, "  Jablko  ", num("1.49"), num("5"));
@@ -67,14 +64,12 @@ class ProductServiceTest {
         assertTrue(found.active());
     }
 
-    // Prazdny nazov sa neulozi
     @Test
     void createBlankNameFails() {
         assertThrows(IllegalArgumentException.class,
                 () -> productService.create(userId, categoryId, "   ", num("1.49"), num("5")));
     }
 
-    // Do cudzej kategorie nemozem pridat produkt
     @Test
     void createInForeignCategoryFails() {
         Long otherUserId = createUser();
@@ -84,7 +79,6 @@ class ProductServiceTest {
                 () -> productService.create(userId, foreignCategoryId, "Jablko", num("1.49"), num("5")));
     }
 
-    // Chyba databazy (UNIQUE) sa zmeni na zrozumitelnu spravu pre pouzivatela
     @Test
     void createDuplicateNameGivesFriendlyMessage() {
         productService.create(userId, categoryId, "Jablko", num("1.49"), num("5"));
@@ -94,7 +88,6 @@ class ProductServiceTest {
         assertEquals("Produkt s týmto názvom už v kategórii existuje!", e.getMessage());
     }
 
-    // Cudzi pouzivatel nemoze upravit moj produkt
     @Test
     void updateForeignProductFails() {
         Product mine = productService.create(userId, categoryId, "Jablko", num("1.49"), num("5"));
@@ -105,11 +98,9 @@ class ProductServiceTest {
                 () -> productService.update(otherUserId, mine.id(), otherCategoryId,
                         "Hack", num("0.01"), num("0")));
 
-        // Produkt ostal nezmeneny
         assertEquals("Jablko", productDao.findById(mine.id()).name());
     }
 
-    // Deaktivovany produkt ma active = false
     @Test
     void deactivateSetsProductInactive() {
         Product created = productService.create(userId, categoryId, "Jablko", num("1.49"), num("5"));
@@ -119,10 +110,8 @@ class ProductServiceTest {
         assertFalse(productDao.findById(created.id()).active());
     }
 
-    // Do zoznamu "treba doobjednat" patria iba aktivne produkty so zasobou pod minimom
     @Test
     void getLowStockProductsReturnsOnlyActiveBelowMinimum() {
-        // Zasoba noveho produktu je 0
         Product low = productService.create(userId, categoryId, "Jablko", num("1.49"), num("5"));   // 0 < 5 -> nizka
         productService.create(userId, categoryId, "Hruška", num("1.99"), num("0"));                // 0 < 0 nie -> OK
         Product inactive = productService.create(userId, categoryId, "Slivka", num("2.49"), num("5"));
@@ -134,7 +123,6 @@ class ProductServiceTest {
         assertEquals(low.id(), result.getFirst().id());
     }
 
-    // Odpis vynuluje zasobu a vytvori vydavok = zasoba x priemerna nakupna cena
     @Test
     void writeOffClearsStockAndCreatesExpense() {
         Product product = productDao.save(new Product(null, categoryId, "Hruška",
@@ -150,7 +138,6 @@ class ProductServiceTest {
         assertEquals(0, num("2.00").compareTo(amount));   // 2.5 x 0.80
     }
 
-    // Produkt bez zasoby sa odpisat neda
     @Test
     void writeOffWithoutStockFails() {
         Product product = productService.create(userId, categoryId, "Hruška", num("1.99"), num("5"));

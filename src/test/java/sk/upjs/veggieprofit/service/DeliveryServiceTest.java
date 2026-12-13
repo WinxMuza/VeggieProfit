@@ -27,9 +27,8 @@ class DeliveryServiceTest {
     private Long userId;
     private Long supplierId;
     private Long categoryId;
-    private Product apple;   // zasoba 10, priemerna cena 0.80
+    private Product apple;
 
-    // Pred kazdym testom: pouzivatel, dodavatel, kategoria a produkt so zasobou
     @BeforeEach
     void setUp() {
         jdbc = TestFactory.INSTANCE.getJdbcTemplate();
@@ -46,7 +45,6 @@ class DeliveryServiceTest {
                 num("10"), num("0.80"), true));
     }
 
-    // Vytvori sluzbu s danym DeliveryItemDao (v teste rollbacku podstrcime pokazene)
     private DeliveryService createService(DeliveryItemDao itemDao) {
         var productService = new ProductService(productDao, categoryDao, new MysqlExpenseCategoryDao(jdbc),
                 new MysqlExpenseDao(jdbc), TestFactory.INSTANCE.getTransactionTemplate());
@@ -54,7 +52,6 @@ class DeliveryServiceTest {
                 supplierDao, TestFactory.INSTANCE.getTransactionTemplate());
     }
 
-    // Vytvori testovacieho pouzivatela a vrati jeho id
     private Long createUser() {
         String name = "test_" + UUID.randomUUID().toString().substring(0, 8);
         return new MysqlUserDao(jdbc).save(new User(null, name, "hash123", null)).id();
@@ -64,14 +61,12 @@ class DeliveryServiceTest {
         return new BigDecimal(value);
     }
 
-    // Vazeny priemer: 10 kg po 0.80 + 20 kg po 1.00 = 28 / 30 = 0.9333
     @Test
     void newAverageCostIsWeightedAverage() {
         BigDecimal result = DeliveryService.newAverageCost(num("10"), num("0.80"), num("20"), num("1.00"));
         assertEquals(0, num("0.9333").compareTo(result));
     }
 
-    // Dodavka zvysi zasobu, prepocita priemernu cenu a ulozi polozky
     @Test
     void createDeliveryIncreasesStockAndRecalculatesAvgCost() {
         Delivery delivery = deliveryService.createDelivery(userId, supplierId, LocalDate.now(),
@@ -83,21 +78,18 @@ class DeliveryServiceTest {
         assertEquals(1, deliveryItemDao.findAllByDeliveryId(delivery.id()).size());
     }
 
-    // Prva dodavka produktu so zasobou 0: priemerna cena = cena dodavky
     @Test
     void firstDeliverySetsAvgCostToPrice() {
         Product pear = productDao.save(new Product(null, categoryId, "Hruška", num("1.99"), num("5"),
                 BigDecimal.ZERO, BigDecimal.ZERO, true));
 
-        deliveryService.createDelivery(userId, supplierId, LocalDate.now(),
-                List.of(new DeliveryLine(pear, num("5"), num("1.20"))));
+        deliveryService.createDelivery(userId, supplierId, LocalDate.now(), List.of(new DeliveryLine(pear, num("5"), num("1.20"))));
 
         Product found = productDao.findById(pear.id());
         assertEquals(0, num("5").compareTo(found.stock()));
         assertEquals(0, num("1.20").compareTo(found.avgCost()));
     }
 
-    // Cudzi dodavatel nejde
     @Test
     void foreignSupplierFails() {
         Long otherUserId = createUser();
@@ -107,7 +99,6 @@ class DeliveryServiceTest {
                 foreignSupplierId, LocalDate.now(), List.of(new DeliveryLine(apple, num("5"), num("1.00")))));
     }
 
-    // Neaktivny dodavatel nejde
     @Test
     void inactiveSupplierFails() {
         supplierDao.setActive(supplierId, false);
@@ -116,7 +107,6 @@ class DeliveryServiceTest {
                 supplierId, LocalDate.now(), List.of(new DeliveryLine(apple, num("5"), num("1.00")))));
     }
 
-    // Neaktivny produkt sa objednat neda
     @Test
     void inactiveProductFails() {
         productDao.setActive(apple.id(), false);
@@ -125,7 +115,6 @@ class DeliveryServiceTest {
                 supplierId, LocalDate.now(), List.of(new DeliveryLine(apple, num("5"), num("1.00")))));
     }
 
-    // Ten isty produkt dvakrat v jednej dodavke nejde
     @Test
     void sameProductTwiceFails() {
         assertThrows(IllegalArgumentException.class, () -> deliveryService.createDelivery(userId,
@@ -134,7 +123,6 @@ class DeliveryServiceTest {
                         new DeliveryLine(apple, num("3"), num("0.90")))));
     }
 
-    // Prazdna dodavka, nulove mnozstvo a datum v buducnosti nejdu
     @Test
     void invalidInputFails() {
         assertThrows(IllegalArgumentException.class, () -> deliveryService.createDelivery(userId,
@@ -145,10 +133,10 @@ class DeliveryServiceTest {
                 supplierId, LocalDate.now().plusDays(1), List.of(new DeliveryLine(apple, num("5"), num("1.00")))));
     }
 
-    // TRANSAKCIA: ak zlyha ulozenie polozky, zasoba ani priemerna cena sa nezmenia
+    //ked ulozenie polozky zlyha tak rollback zrusi celu dodavku a zasoba aj priemerna cena produktu sa nezmenia
     @Test
     void failureRollsBackEverything() {
-        // Falosne DAO, ktore pri ukladani polozky vzdy spadne
+        //DAO, ktore pri ulozeni polozky vzdy vyhodi chybu
         DeliveryItemDao failingItemDao = new DeliveryItemDao() {
             @Override
             public DeliveryItem save(DeliveryItem item) {
@@ -165,12 +153,12 @@ class DeliveryServiceTest {
         assertThrows(RuntimeException.class, () -> failingService.createDelivery(userId, supplierId,
                 LocalDate.now(), List.of(new DeliveryLine(apple, num("20"), num("1.00")))));
 
-        // Zasoba a cena ostali povodne a dodavka sa neulozila
+        //produkt ostal ako pred dodavkou
         Product found = productDao.findById(apple.id());
         assertEquals(0, num("10").compareTo(found.stock()));
         assertEquals(0, num("0.80").compareTo(found.avgCost()));
-        Integer deliveries = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM delivery WHERE supplier_id = ?", Integer.class, supplierId);
+        //ale rollback ju zrusil dodavku
+        Integer deliveries = jdbc.queryForObject("SELECT COUNT(*) FROM delivery WHERE supplier_id = ?", Integer.class, supplierId);
         assertEquals(0, deliveries);
     }
 }
