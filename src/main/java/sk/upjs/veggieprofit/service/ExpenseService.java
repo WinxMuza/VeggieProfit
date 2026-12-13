@@ -19,35 +19,30 @@ public class ExpenseService {
         this.expenseCategoryDao = expenseCategoryDao;
     }
 
-    // Vsetky vydavky pouzivatela
     public List<Expense> getExpenses(Long userId) {
         return expenseDao.findAllByUserId(userId);
     }
 
-    // Kategorie dostupne pri rucnom pridavani vydavku
     public List<ExpenseCategory> getAvailableCategories(Long userId) {
         return expenseCategoryDao.findAllByUserId(userId).stream()
                 .filter(c -> !ExpenseCategory.WRITE_OFF.equals(c.name()))
                 .toList();
     }
 
-    // Vytvori novy vydavok pouzivatela
-    public Expense create(Long userId, Long categoryId, LocalDate date,
-                          BigDecimal amount, String description) {
-
+    public Expense create(Long userId, Long categoryId, LocalDate date, BigDecimal amount, String description) {
         return expenseDao.save(validatedExpense(userId, categoryId, date, amount, description));
     }
 
-    public void update(Long userId, Long expenseId, Long categoryId, LocalDate date,
-                       BigDecimal amount, String description) {
+    public void update(Long userId, Long expenseId, Long categoryId, LocalDate date, BigDecimal amount, String description) {
+        //validatedExpense vrati vydavok bez id, preto sa doplni id upravovaneho vydavku
         Expense expense = validatedExpense(userId, categoryId, date, amount, description).withId(expenseId);
         if (!expenseDao.updateManualExpense(userId, expense)) {
             throw new IllegalArgumentException("Tento výdavok nie je možné upraviť!");
         }
     }
 
-    private Expense validatedExpense(Long userId, Long categoryId, LocalDate date,
-                                     BigDecimal amount, String description) {
+    //spolocne kontroly pre create aj update, vrati vydavok bez id
+    private Expense validatedExpense(Long userId, Long categoryId, LocalDate date, BigDecimal amount, String description) {
         if (date == null) {
             throw new IllegalArgumentException("Zadajte dátum výdavku!");
         }
@@ -75,8 +70,7 @@ public class ExpenseService {
             }
         }
 
-        boolean own = getAvailableCategories(userId).stream()
-                .anyMatch(c -> c.id().equals(categoryId));
+        boolean own = getAvailableCategories(userId).stream().anyMatch(c -> c.id().equals(categoryId));
 
         if (!own) {
             throw new IllegalArgumentException("Vyberte kategóriu výdavku!");

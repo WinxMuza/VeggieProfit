@@ -27,28 +27,52 @@ import java.util.Map;
 
 public class ExpensesController {
 
-    @FXML private Label welcomeLabel;
-    @FXML private ComboBox<ExpenseCategory> categoryCombo;
-    @FXML private DatePicker datePicker;
-    @FXML private TextField amountField;
-    @FXML private TextField descriptionField;
-    @FXML private TableView<Expense> expensesTable;
-    @FXML private TableColumn<Expense, LocalDate> dateColumn;
-    @FXML private TableColumn<Expense, String> categoryColumn;
-    @FXML private TableColumn<Expense, String> descriptionColumn;
-    @FXML private TableColumn<Expense, BigDecimal> amountColumn;
-    @FXML private Label messageLabel;
-    @FXML private Button editButton;
-    @FXML private Button saveButton;
+    @FXML
+    private Label welcomeLabel;
+
+    @FXML
+    private ComboBox<ExpenseCategory> categoryCombo;
+
+    @FXML
+    private DatePicker datePicker;
+
+    @FXML
+    private TextField amountField;
+
+    @FXML
+    private TextField descriptionField;
+
+    @FXML
+    private TableView<Expense> expensesTable;
+
+    @FXML
+    private TableColumn<Expense, LocalDate> dateColumn;
+
+    @FXML
+    private TableColumn<Expense, String> categoryColumn;
+
+    @FXML
+    private TableColumn<Expense, String> descriptionColumn;
+
+    @FXML
+    private TableColumn<Expense, BigDecimal> amountColumn;
+
+    @FXML
+    private Label messageLabel;
+
+    @FXML
+    private Button editButton;
+
+    @FXML
+    private Button saveButton;
 
     private final ExpenseService expenseService = Factory.INSTANCE.getExpenseService();
-    private final ExpenseCategoryService expenseCategoryService =
-            Factory.INSTANCE.getExpenseCategoryService();
-
+    private final ExpenseCategoryService expenseCategoryService = Factory.INSTANCE.getExpenseCategoryService();
     private final Map<Long, String> categoryNames = new HashMap<>();
+    //upravovany vydavok, null = rezim pridavania
     private Expense editingExpense;
     private FormValues addDraft;
-
+    //hodnoty styroch policok formulara
     private record FormValues(Long categoryId, LocalDate date, String amount, String description) {}
 
     @FXML
@@ -57,18 +81,9 @@ public class ExpensesController {
         datePicker.setValue(LocalDate.now());
         datePicker.setEditable(false);
 
+        //Upravit je dostupne len pre vybrany vydavok, ktory nie je Odpis tovaru
         expensesTable.getSelectionModel().selectedItemProperty().addListener((obs, previous, selected) ->
                 editButton.setDisable(!isEditable(selected)));
-
-        expensesTable.setRowFactory(table -> {
-            TableRow<Expense> row = new TableRow<>();
-            row.setOnMouseClicked(event -> {
-                if (event.getClickCount() == 2 && !row.isEmpty() && isEditable(row.getItem())) {
-                    startEditing(row.getItem());
-                }
-            });
-            return row;
-        });
 
         setupColumns();
         expensesTable.setPlaceholder(new Label("Zatiaľ nemáte žiadne výdavky."));
@@ -88,8 +103,9 @@ public class ExpensesController {
         switchScene("/login.fxml");
     }
 
+    //prida novy vydavok alebo ulozi zmeny upravovaneho podl'a rezimu
     @FXML
-    void onSave() {
+    void onSave(ActionEvent event) {
         ExpenseCategory category = categoryCombo.getValue();
 
         if (category == null) {
@@ -119,10 +135,11 @@ public class ExpensesController {
             showError("Nepodarilo sa uložiť výdavok!");
             return;
         }
-
+        //text spravy sa vyberie pred resetForm, lebo ten zrusi rezim upravy
         String confirmation = editingExpense == null ? "Výdavok bol uložený." : "Výdavok bol upravený.";
         resetForm();
 
+        //obnovuje sa tabul'ka
         try {
             loadExpenses();
             showSuccess(confirmation);
@@ -132,12 +149,10 @@ public class ExpensesController {
         }
     }
 
-    private boolean isEditable(Expense expense) {
-        return expense != null && !ExpenseCategory.WRITE_OFF.equals(categoryNames.get(expense.expenseCategoryId()));
-    }
 
+    //kym sa nic neupravuje zacne upravu vybraneho vydavku inak upravu zrusi
     @FXML
-    void onEditOrCancel() {
+    void onEditOrCancel(ActionEvent event) {
         if (editingExpense != null) {
             resetForm();
             return;
@@ -148,43 +163,10 @@ public class ExpensesController {
         }
     }
 
-    private void startEditing(Expense expense) {
-        ExpenseCategory category = categoryCombo.getValue();
-        addDraft = new FormValues(category == null ? null : category.id(), datePicker.getValue(),
-                amountField.getText(), descriptionField.getText());
-        editingExpense = expense;
-        fillForm(new FormValues(expense.expenseCategoryId(), expense.expenseDate(),
-                expense.amount().toPlainString(), expense.description()));
-        expensesTable.setDisable(true);
-        saveButton.setText("Uložiť zmeny");
-        editButton.setText("Zrušiť");
-        messageLabel.setText("");
-        amountField.requestFocus();
-    }
-
-    private void resetForm() {
-        editingExpense = null;
-        fillForm(addDraft == null ? new FormValues(null, LocalDate.now(), "", "") : addDraft);
-        addDraft = null;
-        expensesTable.setDisable(false);
-        expensesTable.getSelectionModel().clearSelection();
-        saveButton.setText("Pridať výdavok");
-        editButton.setText("Upraviť");
-        messageLabel.setText("");
-    }
-
-    private void fillForm(FormValues values) {
-        selectCategory(values.categoryId());
-        datePicker.setValue(values.date());
-        amountField.setText(values.amount());
-        descriptionField.setText(values.description());
-    }
-
     @FXML
     void onCategories(ActionEvent event) {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    App.class.getResource("/expense-categories.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("/expense-categories.fxml"));
             Parent root = loader.load();
 
             Stage dialog = new Stage();
@@ -204,12 +186,46 @@ public class ExpensesController {
         }
     }
 
+    //zapamata si rozpisany novy vydavok, vyplni formular upravovanym vydavkom a prepne tlacidla do rezimu upravy
+    private void startEditing(Expense expense) {
+        ExpenseCategory category = categoryCombo.getValue();
+        addDraft = new FormValues(category == null ? null : category.id(), datePicker.getValue(), amountField.getText(), descriptionField.getText());
+        editingExpense = expense;
+        fillForm(new FormValues(expense.expenseCategoryId(), expense.expenseDate(), expense.amount().toPlainString(), expense.description()));
+        expensesTable.setDisable(true);
+        saveButton.setText("Uložiť zmeny");
+        editButton.setText("Zrušiť");
+        messageLabel.setText("");
+    }
+
+    //vrati formular do rezimu pridavania a obnovi rozpisany novy vydavok
+    private void resetForm() {
+        editingExpense = null;
+        fillForm(addDraft == null ? new FormValues(null, LocalDate.now(), "", "") : addDraft);
+        addDraft = null;
+        expensesTable.setDisable(false);
+        expensesTable.getSelectionModel().clearSelection();
+        saveButton.setText("Pridať výdavok");
+        editButton.setText("Upraviť");
+        messageLabel.setText("");
+    }
+
+    //vyplni styri policka hodnotami z FormValues
+    private void fillForm(FormValues values) {
+        selectCategory(values.categoryId());
+        datePicker.setValue(values.date());
+        amountField.setText(values.amount());
+        descriptionField.setText(values.description());
+    }
+
+    //vydavok sa da upravit' ak je vybrany a nie je Odpis tovaru
+    private boolean isEditable(Expense expense) {
+        return expense != null && !ExpenseCategory.WRITE_OFF.equals(categoryNames.get(expense.expenseCategoryId()));
+    }
+
     private void setupColumns() {
-        dateColumn.setCellValueFactory(c ->
-                new SimpleObjectProperty<>(c.getValue().expenseDate()));
-
+        dateColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().expenseDate()));
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-
         dateColumn.setCellFactory(column -> new TableCell<>() {
             @Override
             protected void updateItem(LocalDate date, boolean empty) {
@@ -217,16 +233,9 @@ public class ExpensesController {
                 setText(empty || date == null ? null : date.format(formatter));
             }
         });
-
-        categoryColumn.setCellValueFactory(c ->
-                new SimpleStringProperty(categoryNames.getOrDefault(
-                        c.getValue().expenseCategoryId(), "")));
-
-        descriptionColumn.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().description()));
-
-        amountColumn.setCellValueFactory(c ->
-                new SimpleObjectProperty<>(c.getValue().amount()));
+        categoryColumn.setCellValueFactory(c -> new SimpleStringProperty(categoryNames.getOrDefault(c.getValue().expenseCategoryId(), "")));
+        descriptionColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().description()));
+        amountColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().amount()));
     }
 
     private void loadCategories() {
@@ -234,14 +243,12 @@ public class ExpensesController {
 
         categoryNames.clear();
 
-        for (ExpenseCategory category :
-                expenseCategoryService.getCategories(currentUserId())) {
+        for (ExpenseCategory category : expenseCategoryService.getCategories(currentUserId())) {
             categoryNames.put(category.id(), category.name());
         }
 
         categoryCombo.setValue(null);
-        categoryCombo.setItems(FXCollections.observableArrayList(
-                expenseService.getAvailableCategories(currentUserId())));
+        categoryCombo.setItems(FXCollections.observableArrayList(expenseService.getAvailableCategories(currentUserId())));
 
         if (selected != null) {
             selectCategory(selected.id());
@@ -259,8 +266,7 @@ public class ExpensesController {
     }
 
     private void loadExpenses() {
-        expensesTable.setItems(FXCollections.observableArrayList(
-                expenseService.getExpenses(currentUserId())));
+        expensesTable.setItems(FXCollections.observableArrayList(expenseService.getExpenses(currentUserId())));
     }
 
     private BigDecimal parseNumber(String text) {

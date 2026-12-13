@@ -32,7 +32,8 @@ class MysqlExpenseDaoTest {
         expenseDao = new MysqlExpenseDao(jdbc);
 
         String name = "test_" + UUID.randomUUID().toString().substring(0, 8);
-        userId = new MysqlUserDao(jdbc).save(new User(null, name, "hash123", null)).id();        expenseCategoryId = new MysqlExpenseCategoryDao(jdbc)
+        userId = new MysqlUserDao(jdbc).save(new User(null, name, "hash123", null)).id();
+        expenseCategoryId = new MysqlExpenseCategoryDao(jdbc)
                 .save(new ExpenseCategory(null, userId, "Nájomné")).id();
     }
 
