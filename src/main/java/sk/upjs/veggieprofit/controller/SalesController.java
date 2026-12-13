@@ -68,6 +68,7 @@ public class SalesController {
         welcomeLabel.setText(Session.INSTANCE.getCurrentUser().username());
         datePicker.setValue(LocalDate.now());
 
+        //ako zobrazujeme produkty v ComboBoxe
         productCombo.setConverter(new StringConverter<>() {
             @Override
             public String toString(Product product) {
@@ -81,6 +82,7 @@ public class SalesController {
             }
         });
 
+        //pri vybere produktu sa zobrazi jeho predajna cena z katalogu
         productCombo.valueProperty().addListener((obs, oldValue, product) ->
                 priceLabel.setText(product == null ? "—" : formatPrice(product.salePrice())));
 
@@ -102,8 +104,9 @@ public class SalesController {
         switchScene("/login.fxml");
     }
 
+    //prida riadok do kosika
     @FXML
-    void onAddLine() {
+    void onAddLine(ActionEvent event) {
         Product product = productCombo.getValue();
         if (product == null) {
             showError("Vyberte produkt!");
@@ -112,6 +115,10 @@ public class SalesController {
 
         try {
             BigDecimal quantity = parseNumber(quantityField.getText());
+            if (quantity.signum() <= 0) {
+                showError("Množstvo musí byť väčšie ako 0!");
+                return;
+            }
             cart.add(new SaleLine(product, quantity, product.salePrice()));
             quantityField.clear();
             messageLabel.setText("");
@@ -122,7 +129,7 @@ public class SalesController {
     }
 
     @FXML
-    void onRemoveLine() {
+    void onRemoveLine(ActionEvent event) {
         SaleLine selected = cartTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
             cart.remove(selected);
@@ -131,22 +138,18 @@ public class SalesController {
     }
 
     @FXML
-    void onClearCart() {
+    void onClearCart(ActionEvent event) {
         cart.clear();
         loadProducts();
         updateTotal();
         messageLabel.setText("");
     }
 
+    //ulozi cely predaj z kosika naraz, pri chybe kosik zostane
     @FXML
-    void onSave() {
+    void onSave(ActionEvent event) {
         try {
-            saleService.createSale(
-                    currentUserId(),
-                    datePicker.getValue(),
-                    new ArrayList<>(cart)
-            );
-
+            saleService.createSale(currentUserId(), datePicker.getValue(), new ArrayList<>(cart));
             cart.clear();
             updateTotal();
             loadProducts();
@@ -160,24 +163,15 @@ public class SalesController {
     }
 
     private void setupColumns() {
-        nameColumn.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().product().name()));
-
-        quantityColumn.setCellValueFactory(c ->
-                new SimpleStringProperty(formatQuantity(c.getValue().quantity())));
-
-        priceColumn.setCellValueFactory(c ->
-                new SimpleStringProperty(formatPrice(c.getValue().unitPrice())));
-
-        totalColumn.setCellValueFactory(c ->
-                new SimpleStringProperty(formatPrice(c.getValue().total())));
+        nameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().product().name()));
+        quantityColumn.setCellValueFactory(c -> new SimpleStringProperty(formatQuantity(c.getValue().quantity())));
+        priceColumn.setCellValueFactory(c -> new SimpleStringProperty(formatPrice(c.getValue().unitPrice())));
+        totalColumn.setCellValueFactory(c -> new SimpleStringProperty(formatPrice(c.getValue().total())));
     }
 
     private void loadProducts() {
         productCombo.setValue(null);
-        productCombo.setItems(FXCollections.observableArrayList(
-                saleService.getSellableProducts(currentUserId())
-        ));
+        productCombo.setItems(FXCollections.observableArrayList(saleService.getSellableProducts(currentUserId())));
     }
 
     private void updateTotal() {

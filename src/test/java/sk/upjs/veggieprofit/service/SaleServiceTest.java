@@ -42,26 +42,11 @@ class SaleServiceTest {
 
         var transactionTemplate = TestFactory.INSTANCE.getTransactionTemplate();
 
-        ProductService productService = new ProductService(
-                productDao,
-                categoryDao,
-                new MysqlExpenseCategoryDao(jdbc),
-                new MysqlExpenseDao(jdbc),
-                transactionTemplate
-        );
-
-        saleService = new SaleService(
-                new MysqlSaleDao(jdbc),
-                saleItemDao,
-                productDao,
-                productService,
-                transactionTemplate
-        );
+        ProductService productService = new ProductService(productDao, categoryDao, new MysqlExpenseCategoryDao(jdbc), new MysqlExpenseDao(jdbc), transactionTemplate);
+        saleService = new SaleService(new MysqlSaleDao(jdbc), saleItemDao, productDao, productService, transactionTemplate);
 
         userId = createUser();
-        categoryId = categoryDao.save(
-                new Category(null, userId, "Ovocie")
-        ).id();
+        categoryId = categoryDao.save(new Category(null, userId, "Ovocie")).id();
 
         product = createProduct(categoryId, "Jablko", "10", true);
     }
@@ -75,29 +60,19 @@ class SaleServiceTest {
         return new BigDecimal(value);
     }
 
-    private Product createProduct(Long catId, String name,
-                                  String stock, boolean active) {
-        return productDao.save(new Product(
-                null, catId, name,
-                num("1.50"), num("5"), num(stock), num("0.80"), active
-        ));
+    private Product createProduct(Long catId, String name, String stock, boolean active) {
+        return productDao.save(new Product(null, catId, name, num("1.50"), num("5"), num(stock), num("0.80"), active));
     }
 
+    //overi ze pouzivatel' nema v databaze ziadny predaj pri chybe sa nic neulozilo
     private void assertNoSales() {
-        Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM sale WHERE user_id = ?",
-                Integer.class, userId
-        );
+        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM sale WHERE user_id = ?", Integer.class, userId);
         assertEquals(0, count.intValue());
     }
 
     @Test
     void createSaleDecreasesStockAndStoresUnitCost() {
-        Sale sale = saleService.createSale(
-                userId,
-                LocalDate.now(),
-                List.of(new SaleLine(product, num("2.5"), num("1.50")))
-        );
+        Sale sale = saleService.createSale(userId, LocalDate.now(), List.of(new SaleLine(product, num("2.5"), num("1.50"))));
 
         Product updated = productDao.findById(product.id());
         assertEquals(0, num("7.5").compareTo(updated.stock()));
@@ -114,12 +89,8 @@ class SaleServiceTest {
 
     @Test
     void moreThanStockFailsAndSavesNothing() {
-        assertThrows(IllegalArgumentException.class,
-                () -> saleService.createSale(
-                        userId,
-                        LocalDate.now(),
-                        List.of(new SaleLine(product, num("15"), num("1.50")))
-                ));
+        assertThrows(IllegalArgumentException.class, () -> saleService.createSale(userId, LocalDate.now(),
+                        List.of(new SaleLine(product, num("15"), num("1.50")))));
 
         Product unchanged = productDao.findById(product.id());
         assertEquals(0, num("10").compareTo(unchanged.stock()));
@@ -128,14 +99,8 @@ class SaleServiceTest {
 
     @Test
     void sameProductTwiceIsMerged() {
-        Sale sale = saleService.createSale(
-                userId,
-                LocalDate.now(),
-                List.of(
-                        new SaleLine(product, num("2"), num("1.50")),
-                        new SaleLine(product, num("3"), num("1.50"))
-                )
-        );
+        Sale sale = saleService.createSale(userId, LocalDate.now(),
+                List.of(new SaleLine(product, num("2"), num("1.50")), new SaleLine(product, num("3"), num("1.50"))));
 
         List<SaleItem> items = saleItemDao.findAllBySaleId(sale.id());
         assertEquals(1, items.size());
@@ -148,24 +113,14 @@ class SaleServiceTest {
     @Test
     void foreignProductFails() {
         Long otherUserId = createUser();
-        Long otherCategoryId = categoryDao.save(
-                new Category(null, otherUserId, "Ovocie")
-        ).id();
+        Long otherCategoryId = categoryDao.save(new Category(null, otherUserId, "Ovocie")).id();
 
-        Product foreign = createProduct(
-                otherCategoryId, "Cudzie jablko", "10", true
-        );
+        Product foreign = createProduct(otherCategoryId, "Cudzie jablko", "10", true);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> saleService.createSale(
-                        userId,
-                        LocalDate.now(),
-                        List.of(new SaleLine(foreign, num("2"), num("1.50")))
-                ));
+        assertThrows(IllegalArgumentException.class, () -> saleService.createSale(userId, LocalDate.now(),
+                        List.of(new SaleLine(foreign, num("2"), num("1.50")))));
 
-        assertEquals(0, num("10").compareTo(
-                productDao.findById(foreign.id()).stock()
-        ));
+        assertEquals(0, num("10").compareTo(productDao.findById(foreign.id()).stock()));
         assertNoSales();
     }
 
@@ -173,38 +128,24 @@ class SaleServiceTest {
     void inactiveProductFails() {
         productDao.setActive(product.id(), false);
 
-        assertThrows(IllegalArgumentException.class,
-                () -> saleService.createSale(
-                        userId,
-                        LocalDate.now(),
-                        List.of(new SaleLine(product, num("2"), num("1.50")))
-                ));
+        assertThrows(IllegalArgumentException.class, () -> saleService.createSale(userId, LocalDate.now(),
+                        List.of(new SaleLine(product, num("2"), num("1.50")))));
 
-        assertEquals(0, num("10").compareTo(
-                productDao.findById(product.id()).stock()
-        ));
+        assertEquals(0, num("10").compareTo(productDao.findById(product.id()).stock()));
         assertNoSales();
     }
 
     @Test
     void emptyCartFails() {
-        assertThrows(IllegalArgumentException.class,
-                () -> saleService.createSale(
-                        userId, LocalDate.now(), List.of()
-                ));
+        assertThrows(IllegalArgumentException.class, () -> saleService.createSale(userId, LocalDate.now(), List.of()));
 
         assertNoSales();
     }
 
     @Test
     void futureDateFails() {
-        assertThrows(IllegalArgumentException.class,
-                () -> saleService.createSale(
-                        userId,
-                        LocalDate.now().plusDays(1),
-                        List.of(new SaleLine(product, num("2"), num("1.50")))
-                ));
-
+        assertThrows(IllegalArgumentException.class, () -> saleService.createSale(userId, LocalDate.now().plusDays(1),
+                        List.of(new SaleLine(product, num("2"), num("1.50")))));
         assertNoSales();
     }
 
@@ -214,9 +155,7 @@ class SaleServiceTest {
         createProduct(categoryId, "Slivka", "10", false);
 
         Long otherUserId = createUser();
-        Long otherCategoryId = categoryDao.save(
-                new Category(null, otherUserId, "Ovocie")
-        ).id();
+        Long otherCategoryId = categoryDao.save(new Category(null, otherUserId, "Ovocie")).id();
 
         createProduct(otherCategoryId, "Cudzí banán", "10", true);
 
@@ -229,9 +168,35 @@ class SaleServiceTest {
     @Test
     void differentPriceFromCatalogFailsAndSavesNothing() {
         SaleLine line = new SaleLine(product, num("2"), num("0.50"));
-        assertThrows(IllegalArgumentException.class,
-                () -> saleService.createSale(userId, LocalDate.now(), List.of(line)));
+        assertThrows(IllegalArgumentException.class, () -> saleService.createSale(userId, LocalDate.now(), List.of(line)));
         assertNoSales();
         assertEquals(0, num("10").compareTo(productDao.findById(product.id()).stock()));
+    }
+
+    //ked ulozenie polozky zlyha, rollback zrusi cely predaj a zasoba sa nezmeni
+    @Test
+    void failureRollsBackEverything() {
+        //DAO, ktore pri ulozeni polozky vzdy vyhodi chybu (simulacia chyby databazy)
+        SaleItemDao failingItemDao = new SaleItemDao() {
+            @Override
+            public SaleItem save(SaleItem saleItem) {
+                throw new RuntimeException("Simulovaná chyba databázy");
+            }
+
+            @Override
+            public List<SaleItem> findAllBySaleId(Long saleId) {
+                return List.of();
+            }
+        };
+        var transactionTemplate = TestFactory.INSTANCE.getTransactionTemplate();
+        ProductService productService = new ProductService(productDao, categoryDao, new MysqlExpenseCategoryDao(jdbc), new MysqlExpenseDao(jdbc), transactionTemplate);
+        SaleService failingService = new SaleService(new MysqlSaleDao(jdbc), failingItemDao, productDao, productService, transactionTemplate);
+
+        assertThrows(RuntimeException.class, () -> failingService.createSale(userId, LocalDate.now(),
+                List.of(new SaleLine(product, num("2"), num("1.50")))));
+
+        //zasoba ostala 10 a predaj sa uz stihol ulozit', ale rollback ho zrusil
+        assertEquals(0, num("10").compareTo(productDao.findById(product.id()).stock()));
+        assertNoSales();
     }
 }

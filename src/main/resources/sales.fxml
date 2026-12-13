@@ -30,7 +30,7 @@
         <HBox alignment="BOTTOM_LEFT" spacing="10">
             <VBox spacing="5" HBox.hgrow="ALWAYS">
                 <Label text="Produkt"/>
-                <ComboBox fx:id="productCombo" promptText="Vyberte produkt" maxWidth="Infinity" prefHeight="36" minHeight="36"/>
+                <ComboBox fx:id="productCombo" maxWidth="Infinity" prefHeight="36" minHeight="36"/>
             </VBox>
 
             <VBox spacing="5">

@@ -22,9 +22,7 @@ public class SaleService {
     private final ProductService productService;
     private final TransactionTemplate transactionTemplate;
 
-    public SaleService(SaleDao saleDao, SaleItemDao saleItemDao,
-                       ProductDao productDao, ProductService productService,
-                       TransactionTemplate transactionTemplate) {
+    public SaleService(SaleDao saleDao, SaleItemDao saleItemDao, ProductDao productDao, ProductService productService, TransactionTemplate transactionTemplate) {
         this.saleDao = saleDao;
         this.saleItemDao = saleItemDao;
         this.productDao = productDao;
@@ -32,6 +30,7 @@ public class SaleService {
         this.transactionTemplate = transactionTemplate;
     }
 
+    //aktivne produkty, ktore su na sklade
     public List<Product> getSellableProducts(Long userId) {
         return productService.getProducts(userId).stream()
                 .filter(Product::active)
@@ -39,6 +38,7 @@ public class SaleService {
                 .toList();
     }
 
+    //skontroluje predaj a v jednej transakcii ulozi predaj, jeho polozky a znizi zasobu produktov
     public Sale createSale(Long userId, LocalDate date, List<SaleLine> lines) {
         if (date == null) {
             throw new IllegalArgumentException("Zadajte dátum predaja!");
@@ -52,17 +52,14 @@ public class SaleService {
             throw new IllegalArgumentException("Pridajte aspoň jednu položku!");
         }
 
+        //rovnake produkty sa spoja do jedneho riadku mnozstva sa scitaju
         Map<Long, SaleLine> merged = new LinkedHashMap<>();
-
         for (SaleLine line : lines) {
-            if (line == null || line.product() == null
-                    || line.product().id() == null) {
+            if (line == null || line.product() == null || line.product().id() == null) {
                 throw new IllegalArgumentException("Vyberte produkt!");
             }
             if (line.quantity() == null || line.quantity().signum() <= 0) {
-                throw new IllegalArgumentException(
-                        "Množstvo musí byť väčšie ako 0!"
-                );
+                throw new IllegalArgumentException("Množstvo musí byť väčšie ako 0!");
             }
             if (line.unitPrice() == null || line.unitPrice().signum() < 0) {
                 throw new IllegalArgumentException("Cena nesmie byť záporná!");
@@ -70,60 +67,41 @@ public class SaleService {
 
             merged.merge(line.product().id(), line, (a, b) -> {
                 if (a.unitPrice().compareTo(b.unitPrice()) != 0) {
-                    throw new IllegalArgumentException(
-                            "Rovnaký produkt musí mať v jednom predaji rovnakú cenu!"
-                    );
+                    throw new IllegalArgumentException("Rovnaký produkt musí mať v jednom predaji rovnakú cenu!");
                 }
-                return new SaleLine(
-                        a.product(),
-                        a.quantity().add(b.quantity()),
-                        a.unitPrice()
-                );
+                return new SaleLine(a.product(), a.quantity().add(b.quantity()), a.unitPrice());
             });
         }
 
         return transactionTemplate.execute(status -> {
             Map<Long, Product> own = new HashMap<>();
-
+            //aktualne produkty pouzivatel'a z databazy
             for (Product product : productService.getProducts(userId)) {
                 own.put(product.id(), product);
             }
-
+            //najprv sa skontroluju vsetky polozky produkt je vlastny a aktivny, cena sedi, zasoba staci
             for (SaleLine line : merged.values()) {
                 Product product = own.get(line.product().id());
 
                 if (product == null || !product.active()) {
-                    throw new IllegalArgumentException(
-                            "Produkt „" + line.product().name()
-                                    + "“ nie je možné predať!"
-                    );
+                    throw new IllegalArgumentException("Produkt „" + line.product().name() + "“ nie je možné predať!");
                 }
                 if (line.unitPrice().compareTo(product.salePrice()) != 0) {
-                    throw new IllegalArgumentException("Cena produktu „" + product.name()
-                            + "“ sa zmenila. Vyprázdnite košík cez Zrušiť a pridajte produkty znova.");
+                    throw new IllegalArgumentException("Cena produktu „" + product.name() + "“ sa zmenila. Vyprázdnite košík cez Zrušiť a pridajte produkty znova.");
                 }
                 if (line.quantity().compareTo(product.stock()) > 0) {
-                    throw new IllegalArgumentException(
-                            "Na sklade je iba "
-                                    + product.stock().stripTrailingZeros().toPlainString()
-                                    + " – " + product.name() + "!"
-                    );
+                    throw new IllegalArgumentException("Na sklade je iba " + product.stock().stripTrailingZeros().toPlainString() + " – " + product.name() + "!");
                 }
             }
 
+            //az potom sa ulozi predaj a jeho polozky
             Sale sale = saleDao.save(new Sale(null, userId, date));
-
             for (SaleLine line : merged.values()) {
                 Product product = own.get(line.product().id());
-
-                saleItemDao.save(new SaleItem(
-                        null, sale.id(), product.id(),
-                        line.quantity(), line.unitPrice(), product.avgCost()
-                ));
-
+                //ulozi sa aj nakupna cena v case predaja pre vypocet zisku
+                saleItemDao.save(new SaleItem(null, sale.id(), product.id(), line.quantity(), line.unitPrice(), product.avgCost()));
                 productDao.decreaseStock(product.id(), line.quantity());
             }
-
             return sale;
         });
     }

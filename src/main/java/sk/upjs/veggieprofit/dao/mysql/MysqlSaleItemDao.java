@@ -27,10 +27,7 @@ public class MysqlSaleItemDao implements SaleItemDao {
                 + "VALUES (?, ?, ?, ?, ?)";
         var keyHolder = new GeneratedKeyHolder();
 
-        jdbcTemplate.update(connection -> {
-            PreparedStatement ps = connection.prepareStatement(
-                    sql, Statement.RETURN_GENERATED_KEYS
-            );
+        jdbcTemplate.update(connection -> {PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, saleItem.saleId());
             ps.setLong(2, saleItem.productId());
             ps.setBigDecimal(3, saleItem.quantity());
