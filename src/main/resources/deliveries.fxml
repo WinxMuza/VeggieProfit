@@ -17,41 +17,48 @@
         <Hyperlink text="Odhlásiť sa" onAction="#onLogout"/>
     </HBox>
 
-    <VBox spacing="12" VBox.vgrow="ALWAYS">
+    <VBox spacing="14" VBox.vgrow="ALWAYS">
         <padding>
             <Insets top="20" right="20" bottom="20" left="20"/>
         </padding>
 
         <HBox alignment="CENTER_LEFT" spacing="10">
             <Label text="Dodávateľ"/>
-            <ComboBox fx:id="supplierCombo" prefWidth="220"/>
-            <Button text="Dodávatelia" onAction="#onSuppliers" styleClass="secondary-button"/>
+            <ComboBox fx:id="supplierCombo" prefWidth="220" prefHeight="36" minHeight="36"/>
+            <Button text="Dodávatelia" onAction="#onSuppliers" styleClass="secondary-button" prefHeight="36" minHeight="36"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label text="Dátum"/>
-            <DatePicker fx:id="datePicker" prefWidth="150"/>
+            <Label text="Dátum dodávky"/>
+            <DatePicker fx:id="datePicker" prefWidth="180" prefHeight="36" minHeight="36"/>
         </HBox>
 
-        <HBox alignment="CENTER_LEFT" spacing="10">
-            <Label text="Produkt"/>
-            <ComboBox fx:id="productCombo" prefWidth="200"/>
-            <Button text="+ Nový produkt" onAction="#onNewProduct" styleClass="secondary-button"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label text="Množstvo(kg)"/>
-            <TextField fx:id="quantityField" prefWidth="80" promptText="napr. 20"/>
-            <Label text="Nákupná cena(€)"/>
-            <TextField fx:id="priceField" prefWidth="80" promptText="napr. 0.80"/>
-        </HBox>
+        <HBox alignment="BOTTOM_LEFT" spacing="10">
+            <VBox spacing="5" HBox.hgrow="ALWAYS">
+                <Label text="Produkt"/>
+                <HBox spacing="10">
+                    <ComboBox fx:id="productCombo" maxWidth="Infinity" HBox.hgrow="ALWAYS" prefHeight="36" minHeight="36"/>
+                    <Button text="+ Nový produkt" onAction="#onNewProduct" styleClass="secondary-button" prefHeight="36" minHeight="36"/>
+                </HBox>
+            </VBox>
 
-        <HBox alignment="CENTER_RIGHT">
-            <Button text="Pridať do dodávky" onAction="#onAddLine" prefHeight="36" minHeight="36"/>
+            <VBox spacing="5">
+                <Label text="Množstvo (kg)"/>
+                <TextField fx:id="quantityField" promptText="napr. 20" prefWidth="120" prefHeight="36" minHeight="36"/>
+            </VBox>
+
+            <VBox spacing="5">
+                <Label text="Nákupná cena za kg (€)"/>
+                <TextField fx:id="priceField" promptText="napr. 0,80" prefWidth="160" prefHeight="36" minHeight="36"/>
+            </VBox>
+
+            <Button text="Pridať do dodávky" onAction="#onAddLine" prefWidth="180" prefHeight="36" minHeight="36"/>
         </HBox>
 
         <TableView fx:id="cartTable" prefHeight="150" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="productColumn" text="Produkt" prefWidth="280"/>
+                <TableColumn fx:id="productColumn" text="Produkt" prefWidth="340"/>
                 <TableColumn fx:id="quantityColumn" text="Množstvo (kg)" prefWidth="140"/>
-                <TableColumn fx:id="priceColumn" text="Nákupná cena/kg" prefWidth="160"/>
-                <TableColumn fx:id="totalColumn" text="Spolu" prefWidth="160"/>
+                <TableColumn fx:id="priceColumn" text="Nákupná cena za kg" prefWidth="190"/>
+                <TableColumn fx:id="totalColumn" text="Spolu" prefWidth="190"/>
             </columns>
             <columnResizePolicy>
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS"/>
@@ -59,13 +66,11 @@
         </TableView>
 
         <HBox alignment="CENTER_LEFT" spacing="10">
-            <Label fx:id="messageLabel" wrapText="true"/>
+            <Label fx:id="messageLabel" wrapText="true" minHeight="-Infinity"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="totalLabel" text="Spolu: 0.00 €" styleClass="section-title"/>
-            <Button text="Odobrať" onAction="#onRemoveLine" styleClass="secondary-button"
-                    prefHeight="36" minHeight="36"/>
-            <Button text="Zrušiť" onAction="#onClearCart" styleClass="secondary-button"
-                    prefHeight="36" minHeight="36"/>
+            <Button text="Odobrať" onAction="#onRemoveLine" styleClass="secondary-button" prefHeight="36" minHeight="36"/>
+            <Button text="Zrušiť" onAction="#onClearCart" styleClass="secondary-button" prefHeight="36" minHeight="36"/>
             <Button text="Uložiť dodávku" onAction="#onSave" prefHeight="36" minHeight="36"/>
         </HBox>
     </VBox>
