@@ -30,7 +30,7 @@ public class MysqlAnalyticsDaoTest {
     private AnalyticsDao analyticsDao;
     private Long userId;
 
-    // pred kazdym testom pripravi pouzivatela, predaje a vydavky
+    //data pre testy, predaj z novembra, predaj ineho pouzivatela a vydavok z novembra sa nesmu zapocitat'
     @BeforeEach
     void setUp() {
         jdbc = TestFactory.INSTANCE.getJdbcTemplate();
@@ -66,7 +66,6 @@ public class MysqlAnalyticsDaoTest {
         insertExpense(energy, LocalDate.of(2026, 11, 15), "999.00");
     }
 
-    // suhrn pocita len predaje pouzivatela v danom obdobi
     @Test
     void salesSummaryCountsOnlyOwnSalesInPeriod() {
         AnalyticsSalesSummary summary = analyticsDao.getSalesSummary(userId, FROM, TO);
@@ -112,37 +111,32 @@ public class MysqlAnalyticsDaoTest {
         assertEquals(0, new BigDecimal("120.00").compareTo(expenses.get(1).amount()));
     }
 
-    // vlozi noveho pouzivatela s nahodnym menom
     private Long insertUser() {
         return insert("INSERT INTO app_user (username, password_hash) VALUES (?, ?)",
                 "test_" + UUID.randomUUID(), "hash");
     }
 
-    // vlozi produkt do kategorie
     private Long insertProduct(Long categoryId, String name) {
         return insert("INSERT INTO product (category_id, name, sale_price, min_stock, stock, avg_cost, active) " +
                         "VALUES (?, ?, ?, ?, ?, ?, ?)", categoryId, name, new BigDecimal("1.00"),
                 BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, true);
     }
 
-    // vlozi predaj
     private Long insertSale(Long userId, LocalDate date) {
         return insert("INSERT INTO sale (user_id, sale_date) VALUES (?, ?)", userId, Date.valueOf(date));
     }
 
-    // vlozi polozku predaja
     private void insertSaleItem(Long saleId, Long productId, String quantity, String price, String cost) {
         insert("INSERT INTO sale_item (sale_id, product_id, quantity, unit_price, unit_cost) VALUES (?, ?, ?, ?, ?)",
                 saleId, productId, new BigDecimal(quantity), new BigDecimal(price), new BigDecimal(cost));
     }
 
-    // vlozi vydavok
     private void insertExpense(Long categoryId, LocalDate date, String amount) {
         insert("INSERT INTO expense (expense_category_id, expense_date, amount, description) VALUES (?, ?, ?, ?)",
                 categoryId, Date.valueOf(date), new BigDecimal(amount), "test");
     }
 
-    // vykona INSERT a vrati vygenerovane id
+    //vlozi riadok do lubovolnej tabul'ky a vrati nove id
     private Long insert(String sql, Object... args) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbc.update(connection -> {

@@ -21,7 +21,7 @@ public class AnalyticsService {
         this.analyticsDao = analyticsDao;
     }
 
-    // spocita prehlad za obdobie: trzby, hruby zisk, vydavky a cisty zisk
+    // spocita prehlad za obdobie trzby, hruby zisk, vydavky a cisty zisk
     public AnalyticsOverview getOverview(Long userId, LocalDate from, LocalDate to) {
         validatePeriod(from, to);
         AnalyticsSalesSummary sales = analyticsDao.getSalesSummary(userId, from, to);
@@ -35,13 +35,11 @@ public class AnalyticsService {
         return new AnalyticsOverview(sales.saleCount(), sales.revenue(), grossProfit, expenses, netProfit);
     }
 
-    // vrati 10 najpredavanejsich produktov za obdobie
     public List<AnalyticsProductSales> getTopProducts(Long userId, LocalDate from, LocalDate to) {
         validatePeriod(from, to);
         return analyticsDao.getTopProducts(userId, from, to, TOP_LIMIT);
     }
 
-    // vrati vydavky po kategoriach za obdobie
     public List<AnalyticsCategoryExpense> getExpensesByCategory(Long userId, LocalDate from, LocalDate to) {
         validatePeriod(from, to);
         return analyticsDao.getExpensesByCategory(userId, from, to);

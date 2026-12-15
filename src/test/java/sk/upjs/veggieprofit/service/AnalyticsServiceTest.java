@@ -40,7 +40,6 @@ public class AnalyticsServiceTest {
         };
     }
 
-    // hruby a cisty zisk sa spocitaju spravne
     @Test
     void overviewCountsProfit() {
         AnalyticsService service = new AnalyticsService(fakeDao("1250.00", "770.00", "300.00", "125.00"));
@@ -52,7 +51,6 @@ public class AnalyticsServiceTest {
         assertEquals(0, new BigDecimal("55.00").compareTo(overview.netProfit()));
     }
 
-    // ked su vydavky vacsie ako zisk, cisty zisk je zaporny
     @Test
     void overviewNetProfitCanBeNegative() {
         AnalyticsService service = new AnalyticsService(fakeDao("100.00", "80.00", "300.00"));
@@ -62,7 +60,6 @@ public class AnalyticsServiceTest {
         assertEquals(0, new BigDecimal("-280.00").compareTo(overview.netProfit()));
     }
 
-    // datum od po datume do neprejde
     @Test
     void wrongPeriodFails() {
         AnalyticsService service = new AnalyticsService(fakeDao("0", "0"));
