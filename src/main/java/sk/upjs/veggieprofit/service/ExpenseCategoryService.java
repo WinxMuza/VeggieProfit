@@ -14,23 +14,19 @@ public class ExpenseCategoryService {
         this.expenseCategoryDao = expenseCategoryDao;
     }
 
-    // Vsetky kategorie vydavkov pouzivatela
     public List<ExpenseCategory> getCategories(Long userId) {
         return expenseCategoryDao.findAllByUserId(userId);
     }
 
-    // Vytvori novu kategoriu vydavkov
     public ExpenseCategory create(Long userId, String name) {
         validate(name);
         try {
-            return expenseCategoryDao.save(
-                    new ExpenseCategory(null, userId, name.trim()));
+            return expenseCategoryDao.save(new ExpenseCategory(null, userId, name.trim()));
         } catch (DuplicateKeyException e) {
             throw new IllegalArgumentException("Kategória s týmto názvom už existuje!");
         }
     }
 
-    // Premenuje vlastnu kategoriu, ak nie je predvolena
     public void rename(Long userId, Long categoryId, String newName) {
         validate(newName);
 
@@ -47,19 +43,16 @@ public class ExpenseCategoryService {
         }
 
         if (ExpenseCategory.DEFAULTS.contains(category.name())) {
-            throw new IllegalArgumentException("Predvolenú kategóriu „"
-                    + category.name() + "“ nie je možné premenovať.");
+            throw new IllegalArgumentException("Predvolenú kategóriu „" + category.name() + "“ nie je možné premenovať.");
         }
 
         try {
-            expenseCategoryDao.update(
-                    new ExpenseCategory(categoryId, userId, newName.trim()));
+            expenseCategoryDao.update(new ExpenseCategory(categoryId, userId, newName.trim()));
         } catch (DuplicateKeyException e) {
             throw new IllegalArgumentException("Kategória s týmto názvom už existuje!");
         }
     }
 
-    // Nazov kategorie nesmie byt prazdny
     private void validate(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Zadajte názov kategórie!");

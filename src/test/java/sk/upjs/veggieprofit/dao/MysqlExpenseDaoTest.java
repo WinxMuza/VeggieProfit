@@ -33,8 +33,7 @@ class MysqlExpenseDaoTest {
 
         String name = "test_" + UUID.randomUUID().toString().substring(0, 8);
         userId = new MysqlUserDao(jdbc).save(new User(null, name, "hash123", null)).id();
-        expenseCategoryId = new MysqlExpenseCategoryDao(jdbc)
-                .save(new ExpenseCategory(null, userId, "Nájomné")).id();
+        expenseCategoryId = new MysqlExpenseCategoryDao(jdbc).save(new ExpenseCategory(null, userId, "Nájomné")).id();
     }
 
     @Test
@@ -70,17 +69,13 @@ class MysqlExpenseDaoTest {
     @Test
     void findAllByUserIdReturnsOnlyOwnExpenses() {
         String name = "test_" + UUID.randomUUID().toString().substring(0, 8);
-        Long otherUserId = new MysqlUserDao(jdbc)
-                .save(new User(null, name, "hash123", null)).id();
+        Long otherUserId = new MysqlUserDao(jdbc).save(new User(null, name, "hash123", null)).id();
 
-        Long otherCategoryId = new MysqlExpenseCategoryDao(jdbc)
-                .save(new ExpenseCategory(null, otherUserId, "Energie")).id();
+        Long otherCategoryId = new MysqlExpenseCategoryDao(jdbc).save(new ExpenseCategory(null, otherUserId, "Energie")).id();
 
-        Expense saved = expenseDao.save(new Expense(null, expenseCategoryId,
-                LocalDate.now(), new BigDecimal("450.00"), "Nájomné"));
+        Expense saved = expenseDao.save(new Expense(null, expenseCategoryId, LocalDate.now(), new BigDecimal("450.00"), "Nájomné"));
 
-        expenseDao.save(new Expense(null, otherCategoryId,
-                LocalDate.now(), new BigDecimal("100.00"), "Energie"));
+        expenseDao.save(new Expense(null, otherCategoryId, LocalDate.now(), new BigDecimal("100.00"), "Energie"));
 
         List<Expense> expenses = expenseDao.findAllByUserId(userId);
 

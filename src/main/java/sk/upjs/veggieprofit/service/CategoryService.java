@@ -40,6 +40,7 @@ public class CategoryService {
         for (Category c : categoryDao.findAllByUserId(userId)) {
             if (c.id().equals(categoryId)) {
                 category = c;
+                break;
             }
         }
         if (category == null) {

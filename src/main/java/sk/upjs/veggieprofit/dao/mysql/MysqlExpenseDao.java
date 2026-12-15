@@ -40,6 +40,7 @@ public class MysqlExpenseDao implements ExpenseDao {
         return expense.withId(id);
     }
 
+    //zmeni vydavok, len ak patri pouzivatel'ovi a nejde o Odpis tovaru a vrati true, ak sa zmenil 1 riadok
     @Override
     public boolean updateManualExpense(Long userId, Expense expense) {
         String sql = "UPDATE expense e "

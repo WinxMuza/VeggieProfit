@@ -20,14 +20,14 @@ public class MysqlExpenseCategoryDao implements ExpenseCategoryDao {
     @Override
     public List<ExpenseCategory> findAllByUserId(Long userId) {
         String sql = "SELECT id, user_id, name FROM expense_category WHERE user_id = ? ORDER BY name";
-        return jdbc.query(sql,new ExpenseCategoryRowMapper(),userId);
+        return jdbc.query(sql, new ExpenseCategoryRowMapper(), userId);
     }
 
     @Override
     public ExpenseCategory findByUserIdAndName(Long userId, String name) {
         String sql = "SELECT id, user_id, name FROM expense_category WHERE user_id = ? AND name = ?";
         List<ExpenseCategory> list = jdbc.query(sql, new ExpenseCategoryRowMapper(), userId, name);
-        if(list.isEmpty()) return null;
+        if (list.isEmpty()) return null;
         return list.getFirst();
     }
 

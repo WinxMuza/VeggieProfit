@@ -16,13 +16,19 @@ import sk.upjs.veggieprofit.service.ExpenseCategoryService;
 
 public class ExpenseCategoriesController {
 
-    @FXML private ListView<ExpenseCategory> categoryList;
-    @FXML private TextField nameField;
-    @FXML private Button renameButton;
-    @FXML private Label messageLabel;
+    @FXML
+    private ListView<ExpenseCategory> categoryList;
 
-    private final ExpenseCategoryService expenseCategoryService =
-            Factory.INSTANCE.getExpenseCategoryService();
+    @FXML
+    private TextField nameField;
+
+    @FXML
+    private Button renameButton;
+
+    @FXML
+    private Label messageLabel;
+
+    private final ExpenseCategoryService expenseCategoryService = Factory.INSTANCE.getExpenseCategoryService();
 
     @FXML
     void onAdd(ActionEvent event) {
@@ -49,9 +55,7 @@ public class ExpenseCategoriesController {
         }
 
         try {
-            expenseCategoryService.rename(
-                    currentUserId(), selected.id(), nameField.getText());
-
+            expenseCategoryService.rename(currentUserId(), selected.id(), nameField.getText());
             nameField.clear();
             loadCategories();
             showMessage("Kategória bola premenovaná.");
@@ -84,9 +88,7 @@ public class ExpenseCategoriesController {
                     if (selected != null) {
                         nameField.setText(selected.name());
                     }
-
-                    renameButton.setDisable(selected == null
-                            || ExpenseCategory.DEFAULTS.contains(selected.name()));
+                    renameButton.setDisable(selected == null || ExpenseCategory.DEFAULTS.contains(selected.name()));
                 });
 
         renameButton.setDisable(true);
@@ -95,8 +97,7 @@ public class ExpenseCategoriesController {
     }
 
     private void loadCategories() {
-        categoryList.setItems(FXCollections.observableArrayList(
-                expenseCategoryService.getCategories(currentUserId())));
+        categoryList.setItems(FXCollections.observableArrayList(expenseCategoryService.getCategories(currentUserId())));
     }
 
     private Long currentUserId() {
